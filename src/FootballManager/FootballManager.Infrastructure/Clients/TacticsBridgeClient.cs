@@ -65,17 +65,20 @@ internal sealed class TacticsBridgeClient(
         };
     }
 
-    public async Task<RoleFit> GetRoleFitAsync(PitchPosition position, bool inPossession, CancellationToken cancellationToken = default)
+    public async Task<RoleFit> GetRoleFitAsync(
+        PitchPosition position, bool inPossession, bool includeYouth = false, CancellationToken cancellationToken = default)
     {
-        var squad = await bridge.GetListAsync<BridgeRoleFitPlayerDto>(
-            BridgeQuery.FromHuman()
-                .List(TacticConstants.SquadPath)
-                .Context(TacticConstants.PositionMask, PositionMasks.Of(position))
-                .Context(TacticConstants.InPossession, inPossession)
-                .WithHumanAndTeam()
-                .Props([GameConstants.UniqueId, GameConstants.Name, TacticConstants.RoleTable]),
-            cancellationToken,
-            gapsExpected: true);
+        var squad = await RoleTableAsync(TacticConstants.SquadPath, position, inPossession, cancellationToken);
+
+        // The club's other teams through the user's club, with his first team still the team passed: their ratings
+        // come on the first team's scale. A role's key attributes are asked of a first-team player, so only the first
+        // team's roles count; a player in two of those teams is kept once.
+        var youthRatings = (includeYouth ? await YouthRoleTablesAsync(position, inPossession, cancellationToken) : [])
+            .SelectMany(team => team.Players.Items.Select(player => (Team: team.Name, Player: player.Values)))
+            .DistinctBy(entry => entry.Player.Id)
+            .SelectMany(entry => (entry.Player.Roles ?? []).Select(row => (entry.Team, entry.Player, Row: row)))
+            .Where(rating => rating.Row.TacticsRoleId is not null)
+            .ToLookup(rating => rating.Row.TacticsRoleId!.Value);
 
         // One rating per player and role. The game is asked about a player by their index in the squad list.
         var roles = squad.Items
@@ -99,17 +102,47 @@ internal sealed class TacticsBridgeClient(
                 ShortName = role.First().Row.ShortName,
                 KeyAttributes = keyAttributes[i],
                 Players = role
-                    .Select(rating => (rating.Player, Rating: rating.Row.CurrentAbilityStars.Adapt<Rating?>()))
+                    .Select(rating => (rating.Player, rating.Row, Team: (string?)null))
+                    .Concat(youthRatings[role.Key].Select(rating => (rating.Player, rating.Row, Team: (string?)rating.Team)))
+                    .Select(rating => (rating.Player, rating.Team, Rating: rating.Row.CurrentAbilityStars.Adapt<Rating?>()))
                     .Where(rating => rating.Rating is not null)
                     .Select(rating => new PlayerRoleRating
                     {
                         PlayerId = rating.Player.Id ?? 0,
                         Name = rating.Player.Name ?? string.Empty,
-                        Rating = rating.Rating!
+                        Rating = rating.Rating!,
+                        IsYouth = rating.Team is not null,
+                        Team = rating.Team
                     })
                     .ToList()
             }).ToList()
         };
+    }
+
+    // Each of the club's other teams' role ratings at a position, with the team's name.
+    private async Task<List<(string Name, BridgeListDto<BridgeRoleFitPlayerDto> Players)>> YouthRoleTablesAsync(
+        PitchPosition position, bool inPossession, CancellationToken cancellationToken)
+    {
+        var teams = await ClubTeams.OthersAsync(bridge, null, cancellationToken);
+        var tables = await Task.WhenAll(teams.Select(team =>
+            RoleTableAsync(GameConstants.ClubTeamPlayers(team.Id), position, inPossession, cancellationToken)));
+
+        return teams.Select((team, index) => (team.Name, tables[index])).ToList();
+    }
+
+    // A list of players' role ratings at a position.
+    private Task<BridgeListDto<BridgeRoleFitPlayerDto>> RoleTableAsync(
+        string players, PitchPosition position, bool inPossession, CancellationToken cancellationToken)
+    {
+        return bridge.GetListAsync<BridgeRoleFitPlayerDto>(
+            BridgeQuery.FromHuman()
+                .List(players)
+                .Context(TacticConstants.PositionMask, PositionMasks.Of(position))
+                .Context(TacticConstants.InPossession, inPossession)
+                .WithHumanAndTeam()
+                .Props([GameConstants.UniqueId, GameConstants.Name, TacticConstants.RoleTable]),
+            cancellationToken,
+            gapsExpected: true);
     }
 
     // The active tactic, with the user's manager and team as contexts like the game's own screens.

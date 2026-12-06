@@ -10,8 +10,13 @@ public interface ITacticsService
 {
     Task<Result<TeamTactics>> GetTacticsAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The roles at a position with the best <paramref name="top"/> players in each; with <paramref name="includeYouth"/>
+    /// also the best <paramref name="top"/> of the youth team, on the same scale, however they compare.
+    /// </summary>
     Task<Result<RoleFit>> GetRoleFitAsync(
-        string position, bool inPossession, int top = TacticsService.DefaultPlayersPerRole, CancellationToken cancellationToken = default);
+        string position, bool inPossession, int top = TacticsService.DefaultPlayersPerRole, bool includeYouth = false,
+        CancellationToken cancellationToken = default);
 }
 
 public class TacticsService(ITacticsGameClient gameClient) : ITacticsService
@@ -41,7 +46,8 @@ public class TacticsService(ITacticsGameClient gameClient) : ITacticsService
     }
 
     public async Task<Result<RoleFit>> GetRoleFitAsync(
-        string position, bool inPossession, int top = DefaultPlayersPerRole, CancellationToken cancellationToken = default)
+        string position, bool inPossession, int top = DefaultPlayersPerRole, bool includeYouth = false,
+        CancellationToken cancellationToken = default)
     {
         // Enum.TryParse also takes numbers, which aren't positions.
         if (!Enum.TryParse<PitchPosition>(position, ignoreCase: true, out var pitchPosition) || int.TryParse(position, out _))
@@ -59,7 +65,7 @@ public class TacticsService(ITacticsGameClient gameClient) : ITacticsService
 
         try
         {
-            fit = await gameClient.GetRoleFitAsync(pitchPosition, inPossession, cancellationToken);
+            fit = await gameClient.GetRoleFitAsync(pitchPosition, inPossession, includeYouth, cancellationToken);
         }
         catch (GameUnavailableException exception)
         {
@@ -68,7 +74,12 @@ public class TacticsService(ITacticsGameClient gameClient) : ITacticsService
 
         foreach (var role in fit.Roles)
         {
-            role.Players = BestFirst(role.Players, p => p.Rating).Take(top).ToList();
+            // The youth's best are kept beside the first team's whatever their rating: the comparison is the point.
+            role.Players = BestFirst(
+                    BestFirst(role.Players.Where(p => !p.IsYouth), p => p.Rating).Take(top)
+                        .Concat(BestFirst(role.Players.Where(p => p.IsYouth), p => p.Rating).Take(top)),
+                    p => p.Rating)
+                .ToList();
         }
 
         return Result.Ok(fit);

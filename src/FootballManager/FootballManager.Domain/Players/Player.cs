@@ -9,6 +9,9 @@ public class Player
     /// <summary>FM's unique id for the person, stable for the lifetime of the save.</summary>
     public int Id { get; set; }
     public required string Name { get; set; }
+
+    /// <summary>The club team he plays for, when it isn't the first team (e.g. "Caersws U19s").</summary>
+    public string? Team { get; set; }
     public int? Age { get; set; }
 
     /// <summary>Positions as FM abbreviates them, e.g. "D (C)" or "M/MO (G)".</summary>

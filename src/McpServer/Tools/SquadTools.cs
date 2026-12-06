@@ -51,4 +51,44 @@ public static class SquadTools
         var response = await http.GetAsync($"/api/v1/squad?{query}");
         return await response.ReadContentOrError();
     }
+
+    [McpServerTool(Name = "get_youth_squad")]
+    [Description("Get the user's club's other teams from their running Football Manager 27 save, read live from the " +
+                 "game: every youth team (U21s, U19s, U18s...) and any reserve or B team, all of them by default " +
+                 "(teams lists those read). As get_squad gives the first team: for each player his team, FM id, name, " +
+                 "age, positions, best role, personality, morale, condition, sharpness, injury status, average rating " +
+                 "and statuses (a youth contract shows as such), and on request attributes, season numbers and " +
+                 "contracts (youth contracts, their wage and end date, the squad status, e.g. Youngster or Future " +
+                 "Prospect). To judge who is ready to call up, set them beside the first team with get_role_fit and " +
+                 "includeYouth: those teams' players are rated on the first team's scale there. This only reads; moving " +
+                 "a player between teams stays with the user in the game. Fails with a 400 when the club has no youth " +
+                 "team and a 503 when the game isn't running.")]
+    public static async Task<string> GetYouthSquad(
+        IHttpClientFactory httpFactory,
+        [Description("Include every player's visible attributes (1-20), grouped as technical, mental, physical and " +
+                     "goalkeeping.")]
+        bool includeAttributes = false,
+        [Description("Include hidden data (personality attributes, current and potential ability). FM keeps these " +
+                     "hidden on purpose: you MUST ask the user and get their explicit agreement before setting this " +
+                     "to true. Without FM's In-Game Editor they come back null and hiddenDataMasked is true.")]
+        bool includeHidden = false,
+        [Description("Include each player's numbers this season for the club's competitive matches.")]
+        bool includeStats = false,
+        [Description("Include each player's contract: kind, end date, wage with its period, squad status, value.")]
+        bool includeContracts = false,
+        [Description("Only the teams whose name contains this, e.g. \"U21\" or \"U18\". Leave out for all of them.")]
+        string? youthTeam = null)
+    {
+        var http = httpFactory.CreateClient("FootballManagerApi");
+
+        var query = $"team=Youth" +
+                    $"&includeAttributes={includeAttributes.ToString().ToLowerInvariant()}" +
+                    $"&includeHidden={includeHidden.ToString().ToLowerInvariant()}" +
+                    $"&includeStats={includeStats.ToString().ToLowerInvariant()}" +
+                    $"&includeContracts={includeContracts.ToString().ToLowerInvariant()}" +
+                    (string.IsNullOrWhiteSpace(youthTeam) ? "" : $"&youthTeam={Uri.EscapeDataString(youthTeam)}");
+
+        var response = await http.GetAsync($"/api/v1/squad?{query}");
+        return await response.ReadContentOrError();
+    }
 }

@@ -55,8 +55,9 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | Area | Tool | What it does |
 |---|---|---|
 | Squad | `get_squad` | Your first team: positions, condition, morale, season numbers; attributes and contracts (wage, end date, squad status, playing-time happiness) on request |
+| | `get_youth_squad` | Your club's other teams (every youth team, e.g. U21s, U19s, U18s, and any reserve team), the same way: positions, condition, morale; attributes, stats and contracts on request |
 | Tactics | `get_tactics` | Your three tactic slots with the game's effectiveness ratings, and the active one in full |
-| | `get_role_fit` | Every role at a position, and how each of your players rates in it |
+| | `get_role_fit` | Every role at a position, and how each of your players rates in it; with `includeYouth`, the best of your youth and reserve teams too, on the first team's scale (who's ready to call up) |
 | | `get_tactic_options` | Every style, mentality, formation and instruction a tactic can take |
 | | `set_tactic` | Builds or changes a tactic in a slot: shape, roles, lineup, instructions |
 | Matches | `get_matches` | Your season so far, match by match, with the shape you played |

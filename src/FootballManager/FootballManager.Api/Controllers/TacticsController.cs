@@ -33,14 +33,16 @@ public class TacticsController(ITacticsService tacticsService, ITacticEditingSer
     /// <param name="position">FM's abbreviation: GK, SW, DR, DL, DC, WBR, WBL, DM, MR, ML, MC, AMR, AML, AMC or ST.</param>
     /// <param name="inPossession">The in-possession roles, or the out-of-possession ones.</param>
     /// <param name="top">How many players to list per role, best first.</param>
+    /// <param name="includeYouth">Also the youth team's best per role, on the first team's scale.</param>
     [HttpGet("role-fit")]
     public async Task<Results<Ok<RoleFitResponse>, BadRequest, NotFound, ProblemHttpResult>> GetRoleFitAsync(
         [FromQuery] string position,
         [FromQuery] bool inPossession = true,
         [FromQuery] int top = TacticsService.DefaultPlayersPerRole,
+        [FromQuery] bool includeYouth = false,
         CancellationToken cancellationToken = default)
     {
-        var result = await tacticsService.GetRoleFitAsync(position, inPossession, top, cancellationToken);
+        var result = await tacticsService.GetRoleFitAsync(position, inPossession, top, includeYouth, cancellationToken);
         return result.ToGetResult<RoleFit, RoleFitResponse>(f => f.Adapt<RoleFitResponse>());
     }
 

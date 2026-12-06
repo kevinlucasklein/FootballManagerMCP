@@ -13,6 +13,16 @@ internal static class GameConstants
     public const string TeamName = "Team.Name";
     public const string TeamId = "Team.UniqueId";
 
+    // The user's club through his contract (Human.Club follows the contexts other reads pass), and its teams: the first
+    // team, its youth teams and any reserve team, each picked by its id to read its players.
+    public const string Club = "ContractClub";
+    public const string ClubTeams = Club + ".Teams";
+
+    public static string ClubTeamPlayers(int teamId)
+    {
+        return $"{ClubTeams}[{UniqueId}={teamId.ToString(System.Globalization.CultureInfo.InvariantCulture)}].Players";
+    }
+
     public const string UniqueId = "UniqueId";
     public const string Name = "Name";
     public const string Age = "Age";

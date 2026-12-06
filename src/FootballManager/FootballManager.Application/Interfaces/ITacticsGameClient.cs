@@ -8,6 +8,10 @@ public interface ITacticsGameClient
     /// <summary>Returns the user's three tactic slots with the game's effectiveness ratings, and the active tactic in full.</summary>
     Task<TeamTactics> GetTacticsAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Returns every role available at <paramref name="position"/> with each squad player's rating in it.</summary>
-    Task<RoleFit> GetRoleFitAsync(PitchPosition position, bool inPossession, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Returns every role available at <paramref name="position"/> with each squad player's rating in it, and with
+    /// <paramref name="includeYouth"/> the youth team's players too, on the same scale.
+    /// </summary>
+    Task<RoleFit> GetRoleFitAsync(
+        PitchPosition position, bool inPossession, bool includeYouth = false, CancellationToken cancellationToken = default);
 }

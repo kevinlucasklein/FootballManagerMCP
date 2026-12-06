@@ -48,6 +48,10 @@ public class MappingConfig
         config.NewConfig<Rating, string?>()
             .MapWith(src => src == null ? null : src.Display);
 
+        // A youth player is flagged; the first team's, the usual case, aren't.
+        config.NewConfig<PlayerRoleRating, FootballManager.Api.Responses.Tactics.PlayerRoleRatingResponse>()
+            .Map(dest => dest.IsYouth, src => src.IsYouth ? true : (bool?)null);
+
         config.NewConfig<TacticalPosition, string?>()
             .MapWith(src => src == null ? null : src.Code);
 

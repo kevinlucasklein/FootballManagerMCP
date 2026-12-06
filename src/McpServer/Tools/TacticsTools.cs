@@ -34,7 +34,10 @@ public static class TacticsTools
     [Description("For one position, list every role the game offers there (in or out of possession) with its key, " +
                  "the attributes each role relies on most, and the squad players the game rates best in it (0-20, the " +
                  "game's stars, 20 = five stars). Players who can't play the position at all are left out. Use it to " +
-                 "find who should fill a slot, which role suits a player better, or where the squad is thin. Role and " +
+                 "find who should fill a slot, which role suits a player better, or where the squad is thin. With " +
+                 "includeYouth, the best of the club's other teams (its youth teams and any reserve team) are listed " +
+                 "too, marked isYouth with their team and rated on the first team's scale, however they compare: who " +
+                 "is ready to call up. Role and " +
                  "attribute names are in the game's display language; keys are what set_tactic takes.")]
     public static async Task<string> GetRoleFit(
         IHttpClientFactory httpFactory,
@@ -43,14 +46,18 @@ public static class TacticsTools
         string position,
         [Description("True for the in-possession roles, false for the out-of-possession ones.")]
         bool inPossession = true,
-        [Description("How many players to list per role, best first (1-40).")]
-        int top = 5)
+        [Description("How many players to list per role, best first (1-40); with includeYouth, as many of the youth " +
+                     "team's again.")]
+        int top = 5,
+        [Description("Also list the best per role of the club's other teams (youth and reserve), on the first team's scale.")]
+        bool includeYouth = false)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
 
         var query = $"position={Uri.EscapeDataString(position)}" +
                     $"&inPossession={inPossession.ToString().ToLowerInvariant()}" +
-                    $"&top={top}";
+                    $"&top={top}" +
+                    $"&includeYouth={includeYouth.ToString().ToLowerInvariant()}";
 
         var response = await http.GetAsync($"/api/v1/tactics/role-fit?{query}");
         return await response.ReadContentOrError();
