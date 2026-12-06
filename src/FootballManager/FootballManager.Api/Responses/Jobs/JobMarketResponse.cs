@@ -15,4 +15,7 @@ public class JobMarketResponse
 
     /// <summary>The most attainable first.</summary>
     public List<AvailableJobResponse> Jobs { get; set; } = [];
+
+    /// <summary>The jobs he has applied for, waiting on the club.</summary>
+    public List<AppliedJobResponse> AppliedJobs { get; set; } = [];
 }

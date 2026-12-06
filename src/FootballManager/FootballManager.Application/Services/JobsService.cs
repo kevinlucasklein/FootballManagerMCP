@@ -13,6 +13,13 @@ public interface IJobsService
     /// </summary>
     Task<Result<JobMarket>> GetJobMarketAsync(
         string? nation = null, int? limit = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Applies for the job at a team, or declares interest in it, through the team's menu in the game. Without
+    /// <paramref name="apply"/> it only checks the game offers it and returns the game's confirmation question.
+    /// </summary>
+    Task<Result<JobApplication>> ActAsync(
+        int teamId, JobAction action, bool apply = false, CancellationToken cancellationToken = default);
 }
 
 public class JobsService(IJobsGameClient gameClient) : IJobsService
@@ -67,6 +74,74 @@ public class JobsService(IJobsGameClient gameClient) : IJobsService
 
         market.Jobs = jobs.ToList();
         return Result.Ok(market);
+    }
+
+    public async Task<Result<JobApplication>> ActAsync(
+        int teamId, JobAction action, bool apply = false, CancellationToken cancellationToken = default)
+    {
+        if (teamId <= 0)
+        {
+            return Result.Fail<JobApplication>(new ValidationError("teamId", ["Give the team id get_jobs lists."]));
+        }
+
+        try
+        {
+            if (await gameClient.FindJobActionAsync(teamId, action, cancellationToken) is not { } target)
+            {
+                return Result.Fail<JobApplication>(new ValidationError("teamId", [
+                    $"Team {teamId} isn't among the jobs the game lists as available (see get_jobs)."
+                ]));
+            }
+
+            if (target.AlreadyApplied)
+            {
+                return Result.Fail<JobApplication>(new ValidationError("teamId", [
+                    $"He has already applied for the {target.Team} job; the game is waiting on the club."
+                ]));
+            }
+
+            if (target.Entry is not { CanRun: true } entry)
+            {
+                return Result.Fail<JobApplication>(new ValidationError("action", [
+                    $"The game doesn't offer \"{Label(action)}\" for {target.Team} now" +
+                    (action == JobAction.Apply ? " (he may have applied already)." : ".")
+                ]));
+            }
+
+            var result = new JobApplication
+            {
+                TeamId = target.TeamId,
+                Team = target.Team,
+                Action = action,
+                Confirmation = entry.Confirmation
+            };
+
+            if (!apply)
+            {
+                return Result.Ok(result);
+            }
+
+            result.AppliedBefore = await gameClient.GetAppliedCountAsync(cancellationToken);
+            if (!await gameClient.RunJobActionAsync(teamId, action, cancellationToken))
+            {
+                return Result.Fail<JobApplication>(new ValidationError("teamId", [
+                    $"{target.Team} changed in the jobs list before it could be sent; nothing was sent. Try again."
+                ]));
+            }
+
+            result.Sent = true;
+            result.AppliedAfter = await gameClient.GetAppliedCountAsync(cancellationToken);
+            return Result.Ok(result);
+        }
+        catch (GameUnavailableException exception)
+        {
+            return Result.Fail<JobApplication>(new GameUnavailableError(exception.Message));
+        }
+    }
+
+    private static string Label(JobAction action)
+    {
+        return action == JobAction.Apply ? "Apply For Job" : "Declare Interest In Job";
     }
 
     public static void Rate(AvailableJob job, int? managerReputation)

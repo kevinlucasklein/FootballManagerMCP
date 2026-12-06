@@ -116,6 +116,9 @@ public class MappingConfig
         config.NewConfig<AvailableJob, AvailableJobResponse>()
             .Map(dest => dest.Fit, src => src.Fit.ToString());
 
+        config.NewConfig<JobApplication, JobApplicationResponse>()
+            .Map(dest => dest.Action, src => src.Action.ToString());
+
         config.NewConfig<ManagerCareerEntry, ManagerCareerEntryResponse>()
             .Map(dest => dest.Trophies, src => src.Trophies > 0 ? src.Trophies : (int?)null)
             .Map(dest => dest.Awards, src => src.Awards > 0 ? src.Awards : (int?)null);

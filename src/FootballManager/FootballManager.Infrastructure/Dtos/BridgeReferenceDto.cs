@@ -12,4 +12,10 @@ internal sealed class BridgeReferenceDto
     public string? Type { get; set; }
 
     public int? Index { get; set; }
+
+    /// <summary>
+    /// A list item the game builds rather than a record, such as a job, carries its own fields here; a job its
+    /// status ("Applied", "Available", or the manager's job security).
+    /// </summary>
+    public string? Status { get; set; }
 }

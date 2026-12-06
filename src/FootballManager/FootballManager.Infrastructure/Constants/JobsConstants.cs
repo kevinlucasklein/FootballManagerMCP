@@ -5,6 +5,11 @@ namespace FootballManager.Infrastructure.Constants;
 internal static class JobsConstants
 {
     public const string AvailableJobs = "ManagerAvailableJobsList";
+
+    // Every job in the game, each with its status. The game lists the user's applications first, then the open jobs,
+    // then the filled ones (2,900 or so, slow to read whole): the first applied + available rows hold the first two.
+    public const string AllJobs = "ManagerAllJobsList";
+    public const string AppliedStatus = "Applied";
     public const string AppliedCount = "ManagerAppliedJobsCount";
     public const string History = "JobHistory";
 
@@ -52,6 +57,18 @@ internal static class JobsConstants
     [
         TeamId, Team, Division, Nation, LeaguePosition, TeamClubReputation, DivisionReputation
     ];
+
+    // An open job's team menu (game.Actions with the team as its record) offers these FM.GamePlugin.ActionID
+    // values: one entry each, sending EventFmxDoAction with the payload the game built, its confirmation included.
+    // The menu is only read for the team at its place in the list ([index]): the game doesn't answer it through a
+    // [Team.UniqueId=...] lookup.
+    public const uint ApplyAction = 1801935176;
+    public const uint DeclareInterestAction = 1983989850;
+
+    public static uint ActionIdOf(Domain.Jobs.JobAction action)
+    {
+        return action == Domain.Jobs.JobAction.Apply ? ApplyAction : DeclareInterestAction;
+    }
 
     // On a history entry.
     public const string Season = "ManagerHistoryYear";

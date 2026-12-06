@@ -76,7 +76,8 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | Training | `get_training` | This week's and next week's sessions, and each player's training position, role, additional focus, intensity and rating |
 | | `set_training` | Changes players' additional focus and intensity (or rests them), and sessions of the schedule |
 | Database | `search_database` | The game's search box: any player, staff member, club, competition or nation in the world |
-| Jobs | `get_jobs` | Your manager (reputation, coaching and mental attributes, personality, languages, career) and every job the game lists as available, each rated against your reputation: Comfortable, Realistic, Stretch or LongShot |
+| Jobs | `get_jobs` | Your manager (reputation, coaching and mental attributes, personality, languages, career) and every job the game lists as available, each rated against your reputation: Comfortable, Realistic, Stretch or LongShot; and the jobs you've applied for |
+| | `apply_for_job` | Applies for an open job, or declares interest in it, through the team's menu; previews the game's confirmation unless told to apply |
 | Inbox | `get_inbox` | Your messages, newest first, with forwarded press articles on request |
 
 Names and labels come in the game's display language. Settings and roles also come as the game's English keys

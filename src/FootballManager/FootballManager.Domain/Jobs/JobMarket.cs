@@ -12,4 +12,7 @@ public class JobMarket
     public int? Applied { get; set; }
 
     public List<AvailableJob> Jobs { get; set; } = [];
+
+    /// <summary>The jobs he has applied for and is waiting to hear about; the game lists them apart from the open ones.</summary>
+    public List<AppliedJob> AppliedJobs { get; set; } = [];
 }
