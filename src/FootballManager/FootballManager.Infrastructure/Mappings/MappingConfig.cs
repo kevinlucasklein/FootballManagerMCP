@@ -1,6 +1,7 @@
 using System.Globalization;
 using FootballManager.Domain.Competitions;
 using FootballManager.Domain.Database;
+using FootballManager.Domain.Jobs;
 using FootballManager.Domain.Matches;
 using FootballManager.Domain.Messages;
 using FootballManager.Domain.Players;
@@ -13,6 +14,7 @@ using FootballManager.Infrastructure.Constants;
 using FootballManager.Infrastructure.Dtos;
 using FootballManager.Infrastructure.Dtos.Competitions;
 using FootballManager.Infrastructure.Dtos.Database;
+using FootballManager.Infrastructure.Dtos.Jobs;
 using FootballManager.Infrastructure.Dtos.Matches;
 using FootballManager.Infrastructure.Dtos.Messages;
 using FootballManager.Infrastructure.Dtos.Players;
@@ -70,6 +72,7 @@ public class MappingConfig
         RegisterDatabase(config);
         RegisterTraining(config);
         RegisterCompetitions(config);
+        RegisterJobs(config);
     }
 
     // A competition's stats screen, and the contract of a player in it as the game shows the user.
@@ -193,6 +196,39 @@ public class MappingConfig
             .Map(dest => dest.ClubNation, src => IsPerson(src) ? Text(src.ClubNation) : null)
             .Map(dest => dest.League, src => RecordLeague(src))
             .Map(dest => dest.Continent, src => RecordContinent(src));
+    }
+
+    // A job's fit is the service's to rate; the game only gives the standings it's rated from.
+    private static void RegisterJobs(TypeAdapterConfig config)
+    {
+        config.NewConfig<BridgeManagerDto, ManagerProfile>()
+            .Map(dest => dest.Name, src => src.Name ?? string.Empty)
+            .Map(dest => dest.Job, src => Text(src.Job))
+            .Map(dest => dest.IsUnemployed, src => src.IsUnemployed == true)
+            .Map(dest => dest.Club, src => src.IsUnemployed == true ? null : Text(src.Club))
+            .Map(dest => dest.Division, src => src.IsUnemployed == true ? null : Text(src.Division))
+            .Map(dest => dest.ClubReputation, src => src.IsUnemployed == true ? null : src.ClubReputation)
+            .Map(dest => dest.TacticalStyle, src => Text(src.TacticalStyle))
+            .Map(dest => dest.Personality, src => Text(src.Personality))
+            .Map(dest => dest.Languages, src => Text(src.Languages))
+            .Ignore(dest => dest.Attributes)
+            .Ignore(dest => dest.Career);
+
+        config.NewConfig<BridgeCareerEntryDto, ManagerCareerEntry>()
+            .Map(dest => dest.Season, src => Text(src.Season))
+            .Map(dest => dest.Team, src => Text(src.Team))
+            .Map(dest => dest.Division, src => Text(src.Division))
+            .Map(dest => dest.Position, src => src.Position == "-" ? null : Text(src.Position))
+            .Map(dest => dest.Trophies, src => src.Trophies ?? 0)
+            .Map(dest => dest.Awards, src => src.Awards ?? 0);
+
+        config.NewConfig<BridgeAvailableJobDto, AvailableJob>()
+            .Map(dest => dest.Team, src => src.Team ?? string.Empty)
+            .Map(dest => dest.Division, src => Text(src.Division))
+            .Map(dest => dest.Nation, src => Text(src.Nation))
+            .Map(dest => dest.ClubReputation, src => src.ClubReputation > 0 ? src.ClubReputation : null)
+            .Ignore(dest => dest.ReputationGap)
+            .Ignore(dest => dest.Fit);
     }
 
     // Every message attaches something: a forwarded one the article it passes on, any other itself. Only a forwarded

@@ -3,6 +3,7 @@ using FootballManager.Api.Responses.Competitions;
 using FootballManager.Api.Requests.Tactics.Editing;
 using FootballManager.Api.Requests.Training;
 using FootballManager.Api.Responses.Database;
+using FootballManager.Api.Responses.Jobs;
 using FootballManager.Api.Responses.Matches;
 using FootballManager.Api.Responses.Messages;
 using FootballManager.Api.Responses.Players;
@@ -13,6 +14,7 @@ using FootballManager.Api.Responses.Tactics.Effectiveness;
 using FootballManager.Api.Responses.Training;
 using FootballManager.Domain.Competitions;
 using FootballManager.Domain.Database;
+using FootballManager.Domain.Jobs;
 using FootballManager.Domain.Matches;
 using FootballManager.Domain.Messages;
 using FootballManager.Domain.Players;
@@ -58,6 +60,7 @@ public class MappingConfig
         RegisterMessages(config);
         RegisterTraining(config);
         RegisterCompetitions(config);
+        RegisterJobs(config);
 
         config.NewConfig<DatabaseSearch, DatabaseSearchResponse>()
             .Map(dest => dest.Count, src => src.Results.Count);
@@ -102,6 +105,20 @@ public class MappingConfig
             .Map(dest => dest.Stats, src => src.Stats.ToDictionary(
                 stat => stat.Stat.ToString(),
                 stat => stat.Adapt<CompetitionStatValueResponse>()));
+    }
+
+    // The fit goes out by name; a career entry's zero trophies and awards are left out.
+    private static void RegisterJobs(TypeAdapterConfig config)
+    {
+        config.NewConfig<JobMarket, JobMarketResponse>()
+            .Map(dest => dest.Count, src => src.Jobs.Count);
+
+        config.NewConfig<AvailableJob, AvailableJobResponse>()
+            .Map(dest => dest.Fit, src => src.Fit.ToString());
+
+        config.NewConfig<ManagerCareerEntry, ManagerCareerEntryResponse>()
+            .Map(dest => dest.Trophies, src => src.Trophies > 0 ? src.Trophies : (int?)null)
+            .Map(dest => dest.Awards, src => src.Awards > 0 ? src.Awards : (int?)null);
     }
 
     // A message's flags are left out when false, except whether it's been read.

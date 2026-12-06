@@ -1,0 +1,50 @@
+using System.ComponentModel;
+using ModelContextProtocol.Server;
+
+namespace McpServer.Tools;
+
+[McpServerToolType]
+public static class JobsTools
+{
+    [McpServerTool(Name = "get_jobs")]
+    [Description("Get the job market for the user's manager from their running Football Manager 27 save, read live " +
+                 "from the game, to judge which jobs he could get and which would suit him. The manager: name, age, " +
+                 "current job, club and division (none if unemployed), his reputation and his club's (both 0 to " +
+                 "10,000, the scale boards compare), the tactical style the game says he leans to, his personality and " +
+                 "languages, his coaching attributes (Attacking, Defending, Fitness, Goalkeeping, Possession, " +
+                 "SetPieces, Tactical, Technical, WorkingWithYoungsters) and mental attributes (Adaptability, " +
+                 "Authority, Determination, Motivating, PeopleManagement), each 1 to 20 (his profile shows 1 to 3 as " +
+                 "Unsuited, 4 as Reasonable; the higher bands go Competent, Average, Good, Very Good, Outstanding, " +
+                 "Elite), and his career, newest first (season, team, division, " +
+                 "league finish, trophies, awards). Then every job the game lists as available (club or national " +
+                 "team): team id, team, division, nation, current league position, club and division reputation, " +
+                 "reputationGap (the club's reputation less his) and fit: Comfortable (gap at most 0), Realistic " +
+                 "(up to 1,000 above him), Stretch (up to 2,500), LongShot (more), or Unknown (a national team, or " +
+                 "no reputation). Fit is a rough guide from reputation alone; weigh it with his attributes, his " +
+                 "record and the club's situation (a team low in its table needs rescuing, a high one has " +
+                 "expectations). Listed the most attainable first. This only reads: it doesn't apply for anything. " +
+                 "Fails with a 503 when the game isn't running or no save is loaded.")]
+    public static async Task<string> GetJobs(
+        IHttpClientFactory httpFactory,
+        [Description("Only jobs in this nation, by its name in the game, e.g. \"Sweden\" or \"U.S.A.\".")]
+        string? nation = null,
+        [Description("At most this many jobs (1-200); all by default. A job is about 250 bytes.")]
+        int? limit = null)
+    {
+        var http = httpFactory.CreateClient("FootballManagerApi");
+
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(nation))
+        {
+            query.Add($"nation={Uri.EscapeDataString(nation)}");
+        }
+
+        if (limit is { } max)
+        {
+            query.Add($"limit={max}");
+        }
+
+        var response = await http.GetAsync($"/api/v1/jobs{(query.Count > 0 ? "?" + string.Join('&', query) : string.Empty)}");
+        return await response.ReadContentOrError();
+    }
+}
