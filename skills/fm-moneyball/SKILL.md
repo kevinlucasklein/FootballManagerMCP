@@ -1,6 +1,6 @@
 ---
 name: fm-moneyball
-description: Review what the user's Football Manager 27 club spends on its players and staff against what it gets back, and find cheaper or better replacements, using the football-manager MCP tools (get_finances, get_squad, get_staff, get_role_fit, get_competition_stats, get_competitions, run_player_search, get_scouted_players, get_scouting, shortlist_player, offer_trials, search_database, get_inbox). Use when the user asks about value for money, their wage bill, cutting or optimising costs, overpaid or underused players, who to release or replace, cheaper or better replacements, free agents worth a trial, whether their staff are good enough for their jobs, how to spend a small budget better, or how to make the club profitable: why it loses money, how to break even month to month, where the money goes each month, or whether the board's forecast is believable.
+description: Review what the user's Football Manager 27 club spends on its players and staff against what it gets back, and find cheaper or better replacements, using the football-manager MCP tools (get_finances, get_squad, get_staff, get_role_fit, get_competition_stats, get_competitions, run_player_search, get_scouted_players, run_staff_search, get_staff_candidates, get_scouting, shortlist_player, offer_trials, search_database, get_inbox). Use when the user asks about value for money, their wage bill, cutting or optimising costs, overpaid or underused players, who to release or replace, cheaper or better replacements, free agents worth a trial, whether their staff are good enough for their jobs, how to spend a small budget better, or how to make the club profitable: why it loses money, how to break even month to month, where the money goes each month, or whether the board's forecast is believable.
 ---
 
 # FM moneyball
@@ -13,7 +13,7 @@ When the user asks how to make the club profitable, the same review answers it, 
 analysis leading: where each month's money goes, the monthly gap, and the savings and income that close it.
 
 The user plays the game. Every tool here reads the live game, and the few that write (`run_player_search`,
-`shortlist_player`, `offer_trials`) do so only with `apply: true`, after a dry run and the user's agreement.
+`run_staff_search`, `shortlist_player`, `offer_trials`) do so only with `apply: true`, after a dry run and the user's agreement.
 Releasing or selling players, ending staff contracts, offering contracts and hiring staff are the user's to do in
 the game: recommend them, never claim to have done them. Never set `includeHidden` without the user's consent; it
 shows what the game hides (personality, consistency, potential).
@@ -152,9 +152,23 @@ Only for the players and jobs the analysis flagged.
 
 ### Staff
 
-No tool searches staff by attributes. Give the user what to look for in the game's staff search: the job, the key
-attributes and the minimum for each (in bands, e.g. "Physiotherapy Competent or better"), the most the club should
-pay, and whether part-time is enough. `search_database` finds a named person once the user has one in mind.
+For each weak or empty job, one at a time:
+
+1. `run_staff_search` with the job (`role`; `Physio` also covers a head physio, `Scout` a chief scout),
+   `outOfWorkOnly: true` (they start at once, with no compensation to pay a club) and, rarely, a `minReputation`.
+   It replaces the filters on the user's staff search screen, so run it as a dry run first, tell the user what
+   their search held, and apply only once they agree. One agreement can cover the searches for every job in the
+   review: say which.
+2. `get_staff_candidates`: the people found, best for the job first, rated on its key attributes (`keyScore`, their
+   average), beside the club's own staff in that job (`current`) and whether each beats them (`betterThanCurrent`).
+3. Shortlist the two or three best who beat the current holder clearly (a band or more on the key attribute, not a
+   point), preferring the less known (`reputation`) when they're close: they cost less.
+
+When nobody out of work beats the current holder, say so: the job is fine as it is, and that's a finding too. The
+game doesn't show what someone out of work would ask for: the user sees it when they approach them in the game.
+If the tools say the staff search hasn't been built, ask the user to open Staff, then Staff Search, once in the
+game. Without the tools, give the user the job, the key attributes and the minimum for each in bands (e.g.
+"Physiotherapy Competent or better") to set in the game's staff search themselves.
 
 ## 5. Report
 
@@ -174,4 +188,5 @@ Keep it short and concrete. In this order:
 7. **Caveats**: what the data can't see (scouting knowledge is partial; estimated wages are the scouts' guesses;
    player wage demands rise with interest from other clubs; releasing a player may upset his friends in the squad).
 
-Offer the next step as one question: run the free-agent search, shortlist the candidates, or offer them trials.
+Offer the next step as one question: run the free-agent search, search for staff for the weak jobs, shortlist the
+candidates, or offer them trials.

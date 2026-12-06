@@ -79,6 +79,8 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | Jobs | `get_jobs` | Your manager (reputation, coaching and mental attributes, personality, languages, career) and every job the game lists as available, each rated against your reputation: Comfortable, Realistic, Stretch or LongShot; and the jobs you've applied for |
 | | `apply_for_job` | Applies for an open job, or declares interest in it, through the team's menu; previews the game's confirmation unless told to apply |
 | Staff | `get_staff` | Your backroom: each department against the board's limit, its vacancies and the board's view, and every member of staff's job, contract and attributes |
+| | `run_staff_search` | Runs the game's staff search for a job (out of work only, a minimum reputation), after a dry run and your agreement |
+| | `get_staff_candidates` | The people the staff search found, best for the job first on its key attributes, beside your own staff in it |
 | Finances | `get_finances` | Your club's finances in your display currency: status, balance, transfer and payroll budgets, wages by squad status, the board's forecasts (balance, and each season's turnover, spending, wages and profit), income and spending by line this season and last, this month and last month by line, about 15 months of income, spending and net, ticket prices, sponsorships, debts |
 | Inbox | `get_inbox` | Your messages, newest first, with forwarded press articles on request |
 
@@ -90,7 +92,8 @@ The repo also has **skills** for Claude (see [step 8](#8-optional-install-the-sk
 - `skills/fm-tactical-analysis` walks the model through a full tactical review and a match plan with these tools.
 - `skills/fm-moneyball` reviews what the club spends on players and staff against what it gets back (wages, minutes,
   ratings, contracts, staff attributes for their jobs) and finds cheaper or better replacements among free agents, the
-  league's players and the club's scouting. Asked how to make the club profitable, it works out the monthly gap from the
+  league's players and the club's scouting, and better staff for weak or empty jobs through the game's staff search.
+  Asked how to make the club profitable, it works out the monthly gap from the
   month-by-month figures, checks the board's forecast against them, and ranks the savings and income that close it. It
   only recommends: releases, contracts and hiring stay with you in the game.
 
@@ -101,7 +104,7 @@ The repo also has **skills** for Claude (see [step 8](#8-optional-install-the-sk
   request at a time, so nothing else reads or writes while another team is the current one.
 - **Every change is a dry run first.** The tools that change something (`set_tactic`, `run_player_search`,
   `create_recruitment_focus`, `remove_recruitment_focus`, `scout_player`, `scout_team`, `shortlist_player`,
-  `create_shortlist`, `offer_trials`, `end_trials`, `set_training`) only check and describe the change unless they're called with
+  `create_shortlist`, `offer_trials`, `end_trials`, `set_training`, `run_staff_search`, `apply_for_job`) only check and describe the change unless they're called with
   `apply: true`. Their descriptions tell the AI to ask you before applying.
 - **Scouting shows its cost first.** Scouting has no price up front: it costs travel and expenses as the scout works.
   The dry runs of `scout_player` and `scout_team` show the season's scouting budget (spent and left) and the game's own
