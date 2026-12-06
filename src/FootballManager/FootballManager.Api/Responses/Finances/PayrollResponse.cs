@@ -11,6 +11,6 @@ public class PayrollResponse
     public decimal? BudgetUsedPercent { get; set; }
     public bool IsOverBudget { get; set; }
 
-    /// <summary>Basic wages per week by squad status, for the statuses the squad has players in.</summary>
+    /// <summary>Basic wages by squad status, over the period the game writes wages in, for the statuses the squad has players in.</summary>
     public List<SquadStatusWagesResponse> ByStatus { get; set; } = [];
 }

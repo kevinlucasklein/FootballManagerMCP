@@ -1,0 +1,135 @@
+---
+name: fm-moneyball
+description: Review what the user's Football Manager 27 club spends on its players and staff against what it gets back, and find cheaper or better replacements, using the football-manager MCP tools (get_finances, get_squad, get_staff, get_role_fit, get_competition_stats, get_competitions, run_player_search, get_scouted_players, get_scouting, shortlist_player, offer_trials, search_database, get_inbox). Use when the user asks about value for money, their wage bill, cutting or optimising costs, overpaid or underused players, who to release or replace, cheaper or better replacements, free agents worth a trial, whether their staff are good enough for their jobs, or how to spend a small budget better.
+---
+
+# FM moneyball
+
+Turn the game's own numbers into a verdict on what the club gets for its money, and a short, ranked list of moves:
+who costs more than they give, who should replace them, and which staff jobs are worth paying for. The aim is not
+always to spend less: it is the most quality per pound (or dollar), within the board's budgets.
+
+The user plays the game. Every tool here reads the live game, and the few that write (`run_player_search`,
+`shortlist_player`, `offer_trials`) do so only with `apply: true`, after a dry run and the user's agreement.
+Releasing or selling players, ending staff contracts, offering contracts and hiring staff are the user's to do in
+the game: recommend them, never claim to have done them. Never set `includeHidden` without the user's consent; it
+shows what the game hides (personality, consistency, potential).
+
+## 1. Gather
+
+Read these, in parallel where you can:
+
+- `get_finances`: balance, budgets (transfer and wage), the payroll against the wage budget, wages by squad status
+  with the game's advised maximum for each, this and last season's income and spending lines, debts, and the
+  projection. This is the money picture.
+- `get_squad` with `includeContracts: true` and `includeStats: true`: each player's contract (kind, wage, end date,
+  squad status, how happy he is with his playing time) and his season (appearances, minutes, average rating,
+  goals, assists...). Add `includeAttributes: true` only when you need to compare a player with a replacement.
+- `get_staff`: every staff member by department, role, contract and attributes, and the vacancies.
+- `get_inbox` for today's date (its newest message) and anything the board has said about budgets or staff.
+
+Then, for the positions that look weak or expensive, `get_role_fit` for how well the squad covers each role.
+
+## 2. Read the data
+
+- **Wages are display text with their period**, as the game writes them: `"$3.5K p/a"` is per year, `p/w` per week,
+  `p/m` per month, in the user's currency. Convert to one period before comparing. The wages by squad status in
+  `get_finances` are over the same period the game writes wages in (per year at a part-time club).
+- **Non-contract and amateur players cost no wage**; they can leave at any time. A part-time or full-time contract
+  is a commitment until its end date: releasing a player early means paying up the rest of it (or a settlement),
+  so a contract that ends this summer is a much cheaper problem than one with two years left.
+- **The advised maximum** for each squad status is the game's own guide. A player paid above it for his status, or
+  paid as a starter while not starting, is the first place to look.
+- **Attributes are 1-20.** At FM27's lower levels, bands matter more than single points: 1-3 Unsuited,
+  4 Reasonable, then Competent, Average, Good, Very Good, Outstanding, Elite.
+- **Staff attributes that matter by job**:
+  - Assistant manager: Tactical Knowledge, Judging Player Ability, Motivating, Man Management.
+  - Coaches: the coaching attributes of what they train (Attacking, Defending, Technical, Tactical, Fitness,
+    Mental), plus Motivating and Determination.
+  - Goalkeeping coach: Goalkeeping (shot stopping and handling).
+  - Youth coaches and the head of youth development: Working With Youngsters.
+  - Physios: Physiotherapy and Sports Science. A weak physio costs matches through injuries.
+  - Scouts and the chief scout: Judging Player Ability and Judging Player Potential.
+  - Analysts: Analysing Data, Tactical Knowledge.
+  The user's own attributes are in their manager profile, not here.
+- **Controllable and fixed costs.** Wages, staff, scouting and youth spending are the user's levers; ground
+  maintenance, tax, league fees and debt repayments are not. Say which is which in the money picture.
+- At small clubs a few pounds of wage buy a lot of quality, and a vacancy is often worse than a cheap hire.
+  Cutting is one answer; replacing like for like at a lower wage, or better at the same wage, is usually the better
+  one.
+
+## 3. Analyse
+
+### Players
+
+For each paid player, put his cost against what he gives:
+
+- wage against his squad status and its advised maximum;
+- minutes and average rating against his wage, and against teammates of the same status;
+- squad status against what actually happens (a "Regular Starter" with few starts, a "Rotation" player who starts
+  every week and will want more money);
+- contract end date: who to let run down, who to renew before he gets dearer, who is tied in too long;
+- playing-time unhappiness: an unhappy player is a cost (morale, a transfer request) and often a cheap release;
+- role fit (`get_role_fit`): is he the best of the squad in the roles the tactic uses, or cover that is paid like
+  a starter?
+
+Unpaid players count too: a non-contract player who plays well is the best value in the squad, and worth securing
+before another club does.
+
+### Staff
+
+- Each staff member's key attributes for his job against the squad's level and against what the job market at
+  this level offers. A goalkeeping coach with Goalkeeping 6 at a club whose keepers are 6-8 is not helping.
+- Vacancies, and which of them the board has asked for. Filling one the board wants is worth more than its wage.
+- Doubled jobs: two staff covering the same thing while another job is empty.
+
+### Spending
+
+- Payroll against the wage budget, and the room left for a new player.
+- The balance and its projection: is the club losing money, and is the wage bill the reason?
+- Last season against this one: what grew.
+
+## 4. Find replacements
+
+Only for the players and jobs the analysis flagged.
+
+### Players
+
+- **Free agents**: `run_player_search` with `quickFilters: ["OutOfContract"]`, the positions, an age range and,
+  where useful, the scouts' minimum grade. It replaces the filters on the user's search screen, so run it as a dry
+  run first, show the plan, and apply only once the user agrees. Then `get_scouted_players` with
+  `source: "search"` and `includeReport: true` for the scouts' estimated wage, value and verdict.
+- **The league**: `get_competition_stats` on the user's league (and similar ones from `get_competitions`, of
+  similar reputation) for the best performers by minutes, average rating and the position's key stats, with
+  `includeOwnPlayers: true` to put the user's own players beside them.
+- **What scouting already knows**: `get_scouted_players` from the recommendations, shortlist or a recruitment
+  focus (`get_scouting` lists the focuses).
+- Compare a candidate with the player he would replace on the same terms: role fit, attributes in bands, minutes
+  and rating, and the estimated wage against the current one.
+- To look closer at a candidate: `shortlist_player` or `offer_trials` (1-4 weeks), each as a dry run first (then
+  `apply: true`, with `offer_trials` also given the dry run's count as `expectedPlayers`) and
+  only with the user's agreement. A trial costs nothing and shows the player in training.
+
+### Staff
+
+No tool searches staff by attributes. Give the user what to look for in the game's staff search: the job, the key
+attributes and the minimum for each (in bands, e.g. "Physiotherapy Competent or better"), the most the club should
+pay, and whether part-time is enough. `search_database` finds a named person once the user has one in mind.
+
+## 5. Report
+
+Keep it short and concrete. In this order:
+
+1. **Verdict** in two or three sentences: is the money well spent, and the one or two biggest gains.
+2. **Money picture**: balance, wage budget used and left, transfer budget, the trend, and which costs the user
+   controls.
+3. **Players**: a table of the paid players (name, status, wage, minutes, rating, contract end, verdict: keep,
+   renew, replace, release, let run down). Call out the free value too.
+4. **Staff**: a table of the jobs (who, key attributes, wage, verdict), with the vacancies the board wants first.
+5. **Moves**, ranked by gain for the money: what to do, the evidence for it, what it costs or saves (per year), and
+   any replacement with his numbers.
+6. **To do in the game**: the releases, contract talks and staff hires the user makes themselves, step by step.
+7. **Caveats**: what the data can't see (scouting knowledge is partial; estimated wages are the scouts' guesses;
+   player wage demands rise with interest from other clubs; releasing a player may upset his friends in the squad).
+
+Offer the next step as one question: run the free-agent search, shortlist the candidates, or offer them trials.

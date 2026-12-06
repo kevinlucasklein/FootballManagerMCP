@@ -1,6 +1,6 @@
 namespace FootballManager.Infrastructure.Dtos.Finances;
 
-/// <summary>The basic wages of one squad status, per week, as the wages screen writes them; "Overall" sums them.</summary>
+/// <summary>The basic wages of one squad status, as the wages screen writes them (over its wage period); "Overall" sums them.</summary>
 internal sealed class BridgeSquadStatusWagesDto
 {
     public string? Name { get; set; }

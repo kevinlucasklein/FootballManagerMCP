@@ -85,8 +85,13 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 Names and labels come in the game's display language. Settings and roles also come as the game's English keys
 (`CentreForward`, `MuchHigherTempo`), which is what `set_tactic` takes.
 
-The repo also has a **skill** for Claude, `skills/fm-tactical-analysis`, which walks the model through a full tactical
-review and a match plan with these tools (see [step 8](#8-optional-install-the-tactical-analysis-skill)).
+The repo also has **skills** for Claude (see [step 8](#8-optional-install-the-skills)):
+
+- `skills/fm-tactical-analysis` walks the model through a full tactical review and a match plan with these tools.
+- `skills/fm-moneyball` reviews what the club spends on players and staff against what it gets back (wages, minutes,
+  ratings, contracts, staff attributes for their jobs) and finds cheaper or better replacements among free agents, the
+  league's players and the club's scouting. It only recommends: releases, contracts and hiring stay with you in the
+  game.
 
 ## Safety
 
@@ -266,15 +271,17 @@ call may run, allow at least three minutes.
 
 **Check:** your client lists the `football-manager` server with its tools (in Claude Code, run `/mcp`).
 
-### 8. Optional: install the tactical analysis skill
+### 8. Optional: install the skills
 
-For Claude Code, copy the skill into your personal skills folder:
+For Claude Code, copy the skills into your personal skills folder:
 
 ```powershell
 Copy-Item -Recurse C:\Code\MCPFM\skills\fm-tactical-analysis $HOME\.claude\skills\
+Copy-Item -Recurse C:\Code\MCPFM\skills\fm-moneyball $HOME\.claude\skills\
 ```
 
-**Check:** in a new Claude Code session, asking "review my tactics" makes Claude use the `fm-tactical-analysis` skill.
+**Check:** in a new Claude Code session, asking "review my tactics" makes Claude use the `fm-tactical-analysis` skill,
+and "where am I wasting money on wages?" the `fm-moneyball` skill.
 
 ### 9. First conversation
 

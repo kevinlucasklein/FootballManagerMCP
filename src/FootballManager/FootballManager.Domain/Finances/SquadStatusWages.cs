@@ -1,6 +1,7 @@
 namespace FootballManager.Domain.Finances;
 
-/// <summary>The basic wages of the players of one squad status (e.g. "Regular Starter"), per week.</summary>
+/// <summary>The basic wages of the players of one squad status (e.g. "Regular Starter"), over the period the game
+/// writes wages in (per year at Caersws: "$3.8K" beside contracts of "$3.5K p/a").</summary>
 public class SquadStatusWages
 {
     public string Status { get; set; } = string.Empty;
