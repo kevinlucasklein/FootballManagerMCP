@@ -7,14 +7,10 @@ namespace McpServer.Tools;
 public static class InboxTools
 {
     [McpServerTool(Name = "get_inbox")]
-    [Description("Get the user's inbox from their running Football Manager 27 save, read live from the game, newest " +
-                 "first: staff reports (injuries, fitness tests, training, scouting, opposition reports), the board, " +
-                 "players asking to talk, press conferences, and press articles the staff forward. For each message: " +
-                 "its id, date and time, sender, title, subtitle (what it's about), body, whether it's been read, and " +
-                 "flags the game sets: isImportant, isPriority, canReply (the game offers answers to pick in the " +
-                 "message), hasReplied, isForwarded (a press article; source is where it was published). Also the " +
-                 "inbox's total and how many are unread. Text is in the game's display language. This only reads: " +
-                 "it doesn't mark anything as read. Fails with a 503 when the game isn't running or no save is loaded.")]
+    [Description("The user's inbox, newest first: staff reports, the board, players asking to talk, press " +
+                 "conferences, forwarded articles; each with its id, date, sender, title, body, whether it's " +
+                 "read and the game's flags (isImportant, canReply...), plus the total and unread counts. " +
+                 "Doesn't mark anything as read.")]
     public static async Task<string> GetInbox(
         IHttpClientFactory httpFactory,
         [Description("Only the unread messages.")]

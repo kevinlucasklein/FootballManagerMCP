@@ -25,7 +25,7 @@ public static class NotebookTools
     [Description("List the notes in the user's Football Manager season notebook (an Obsidian vault on their computer " +
                  "that keeps what's learned between chats), newest first, with when each was last changed. Read the " +
                  "club's notes at the start of any review, match preparation or match day: the plan, what worked, " +
-                 "what didn't. " + Layout + " An empty list means nothing has been written yet.")]
+                 "what didn't. write_note gives the layout. An empty list means nothing has been written yet.")]
     public static string ListNotes(
         SeasonNotebook notebook,
         [Description("A folder of the vault, e.g. 'Caersws' or 'Caersws/2026-27/Matches'; left out, the whole vault.")]

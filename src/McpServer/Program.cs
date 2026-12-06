@@ -21,8 +21,19 @@ builder.Services.AddSingleton(new SeasonNotebook(string.IsNullOrWhiteSpace(noteb
     ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "FM Notebook")
     : notebookPath));
 
+// Said once here rather than in every tool's description: each description is sent with every chat.
+const string instructions =
+    "The game tools read or act on the user's running Football Manager 27 save, live. Unless a tool says " +
+    "otherwise: they fail with a 503 when the game isn't running or no save is loaded; names and labels are in " +
+    "the game's display language, while keys (roles, settings, statuses) are its English identifiers; positions " +
+    "are FM's English codes, with L/R for the side of a central line (DCL, MCR); stars and role ratings run 0-20 " +
+    "(20 = five stars). Tools with an apply parameter are dry runs by default: show the user the plan and call " +
+    "again with apply=true only once they agree; they're refused while a match is being played. Never set " +
+    "includeHidden without the user's explicit agreement. The user plays the game: every change no tool makes " +
+    "is theirs to make.";
+
 builder.Services
-    .AddMcpServer()
+    .AddMcpServer(options => options.ServerInstructions = instructions)
     .WithStdioServerTransport()
     .WithToolsFromAssembly();
 

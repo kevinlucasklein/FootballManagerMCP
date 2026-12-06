@@ -8,22 +8,12 @@ namespace McpServer.Tools;
 public static class ScoutingTools
 {
     [McpServerTool(Name = "get_scouting")]
-    [Description("Get the user's player recruitment set-up from their running Football Manager 27 save, read live from " +
-                 "the game: how many players the scouting centre recommends (and how many highly), reports still being " +
-                 "written, how many players the shortlists hold and how many the club's scouting knows; the user's " +
-                 "shortlists (name, size, the default one, the one the shortlist screen shows, which get_scouted_players " +
-                 "reads); the season's scouting budget " +
-                 "with what's been spent this season and this month, what's left and the share spent (in pounds " +
-                 "sterling, the unit the game keeps money in, whatever currency its screens show); the club's scouts with " +
-                 "their judging player ability and potential (1-20); and every recruitment focus (the standing briefs " +
-                 "the scouts work to) with its id, name, status, the areas and scouts covering it, who created it and " +
-                 "when, its age range, the minimum current and potential ability stars it asks for (0-20 scale, 20 = " +
-                 "five stars), its positions (none listed means any), how many players it recommends, is still " +
-                 "assessing and narrowly rejected, and the scouts' comment on how it's going. Use the focus ids with " +
-                 "get_scouted_players. A focus marked showsRemovedFocus is the game still showing a focus removed " +
-                 "earlier under an id it has since given a newer focus: its details and players are the removed one's " +
-                 "until the game refreshes its list. Text is in the game's display language. Fails with a 503 when the " +
-                 "game isn't running or no save is loaded.")]
+    [Description("The user's recruitment set-up: the scouting centre's counts, the shortlists " +
+                 "(get_scouted_players reads the one the shortlist screen shows), the scouting budget (in " +
+                 "pounds) spent and left, the scouts with their judging ability and potential, and every " +
+                 "recruitment focus with its id (for get_scouted_players), criteria, players and the scouts' " +
+                 "comment. A focus marked showsRemovedFocus still shows a removed focus's details until the game " +
+                 "refreshes its list.")]
     public static async Task<string> GetScouting(IHttpClientFactory httpFactory)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
@@ -33,24 +23,12 @@ public static class ScoutingTools
     }
 
     [McpServerTool(Name = "get_scouted_players")]
-    [Description("Get players from one of the user's scouting lists, as the club's scouting knows them (the game's fog " +
-                 "of war: ranges where knowledge is partial, nothing the user's scouts haven't found out), best graded " +
-                 "first. By default the scouting centre's recommended players; 'search' reads the results of the game's " +
-                 "player search, which runs over the whole database with the filters its search screen holds (set in the " +
-                 "game or with run_player_search), with the screen's status, interest and attribute filter, what it " +
-                 "filters on (quick filters, interest type and level, and the rules switched on with the game's labels; " +
-                 "otherConditions counts conditions added in the game's filter editor that aren't listed), and total, " +
-                 "the number of players it found. For each: FM id, name, age, club, " +
-                 "nation, positions, the scouts' best position and role in and out of possession (the game's English " +
-                 "role keys, as get_role_fit and set_tactic use them), grade (0 'needs watching' to 12 'priority', " +
-                 "with the game's label) and verdict, current and potential ability stars (0-20 scale, 20 = five " +
-                 "stars, relative to the user's squad; a range like '17-20' while knowledge is partial), knowledge " +
-                 "level (out of 5), estimated value and wage, strongest and weakest areas, whether he's " +
-                 "shortlisted or being scouted, and the statuses the game shows for him (its status icons), each with " +
-                 "the game's English key, label and details: FutureTransfer (a transfer agreed, with the club and " +
-                 "date he joins), TransferListed and ListedForLoan (with the asking price), Wanted (the clubs watching " +
-                 "him), injured, free agent, work permit, and so on. Text values are in the game's display language. " +
-                 "Fails with a 503 when the game isn't running or no save is loaded.")]
+    [Description("Players from one of the user's scouting lists as the club's scouting knows them (ranges where " +
+                 "knowledge is partial), best graded first: the recommendations by default, the shortlist, a " +
+                 "focus's players, or the game's player search results (set with run_player_search or in the " +
+                 "game; then also the search's filters and total found). Each with FM id, age, club, positions, " +
+                 "the scouts' best role keys, grade (0-12) and verdict, ability and potential stars, knowledge " +
+                 "level, value, wage, and the game's status icons (FutureTransfer, TransferListed, Wanted...).")]
     public static async Task<string> GetScoutedPlayers(
         IHttpClientFactory httpFactory,
         [Description("Which list: 'recommendations' (the scouting centre's, across every focus), 'shortlist' (the " +
@@ -62,21 +40,18 @@ public static class ScoutingTools
         [Description("For a focus: 'recommended' (the players its scouts recommend), 'current' (players its scouts " +
                      "have found and are still assessing) or 'nearMiss' (players that narrowly missed its criteria).")]
         string pool = "recommended",
-        [Description("Include each player's visible attributes (1-20), grouped as technical, mental, physical and " +
-                     "goalkeeping; a range like '11-14' means scouting is incomplete. About 1.5 KB more per player.")]
+        [Description("Each player's visible attributes (1-20; a range means scouting is incomplete). About 1.5 " +
+                     "KB more per player.")]
         bool includeAttributes = false,
-        [Description("Include hidden data: personality attributes (professionalism, ambition, loyalty, pressure, " +
-                     "temperament, ...) and current/potential ability. FM keeps these hidden on purpose and seeing them " +
-                     "changes how the game is played, so you MUST ask the user and get their explicit agreement before " +
-                     "setting this to true. Without FM's In-Game Editor the game masks them: they come back null and " +
-                     "hiddenDataMasked is true.")]
+        [Description("Hidden data (personality attributes, current/potential ability). FM hides these on " +
+                     "purpose: you MUST get the user's explicit agreement before setting this. Without FM's " +
+                     "In-Game Editor they come back null with hiddenDataMasked.")]
         bool includeHidden = false,
-        [Description("Include each player's latest scout report: its date and scout, the scout's view of his level and " +
-                     "potential, his pros and cons (personality, fit with the club's vision, release clauses, ...), the " +
-                     "fee and wage he'd likely cost, and how interested he'd be in a transfer or a loan.")]
+        [Description("Each player's latest scout report: the scout's view, pros and cons, likely fee and wage, " +
+                     "interest in a transfer or loan.")]
         bool includeReport = false,
-        [Description("At most this many players (1-200). The search reads its first 50 by default (about a second " +
-                     "per 30 players); the other lists are short and come whole unless this is set.")]
+        [Description("At most this many players (1-200). The search reads 50 by default (about a second per 30); " +
+                     "other lists come whole.")]
         int? limit = null)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
@@ -94,15 +69,12 @@ public static class ScoutingTools
     }
 
     [McpServerTool(Name = "run_player_search")]
-    [Description("Run the game's player search (its search screen, over the whole player database) with these " +
-                 "filters, in the user's running game. It replaces the rules and quick filters the user's search screen " +
-                 "holds: whatever isn't given is switched off, conditions added by hand in the game's filter editor " +
-                 "(nationality, value, ...) included. The interest setting only changes when given. By default a dry " +
-                 "run: it checks every value against the game and returns what the search holds now (before) and the " +
-                 "plan, changing nothing. Tell the user what their search held, and only call again with apply=true " +
-                 "once they have agreed; the answer then has the search as the game holds it (its filters read back) " +
-                 "and total, how many players it found (the game lists at most 10000). Read the players with " +
-                 "get_scouted_players, source 'search'. Refused while a match is being played.")]
+    [Description("Set and run the game's player search (the whole database). It replaces the rules and quick " +
+                 "filters on the user's search screen: anything not given is switched off, conditions added in " +
+                 "the game's filter editor included; interest only changes when given. The dry run returns what " +
+                 "the search holds now (before) and the plan: tell the user what it held. Applied, it returns " +
+                 "the search as the game holds it and total found (at most 10000). Read the players with " +
+                 "get_scouted_players, source 'search'.")]
     public static async Task<string> RunPlayerSearch(
         IHttpClientFactory httpFactory,
         [Description("One-click filters to switch on: TransferListed, ListedForLoan, OutOfContract (free agents), " +
@@ -129,8 +101,7 @@ public static class ScoutingTools
         [Description("How interested he must at least be in it: Interested, SlightInterest (can be persuaded) or " +
                      "Doubtful. Unchanged when left out.")]
         string? interestLevel = null,
-        [Description("False (the default) only checks and plans. True runs the search, replacing the user's filters: " +
-                     "only once the user has agreed.")]
+        [Description("True runs the search, replacing the user's filters: only once they agree.")]
         bool apply = false)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
@@ -143,22 +114,18 @@ public static class ScoutingTools
     }
 
     [McpServerTool(Name = "create_recruitment_focus")]
-    [Description("Create a recruitment focus in the user's running game, as the game's own focus wizard does: a " +
-                 "standing brief for the club's scouts, who then look for players matching it and recommend them " +
-                 "(the game assigns scouts to it itself). By default this is a dry run: it checks every value against " +
-                 "what the game offers and returns the plan, changing nothing. Show the user the plan, and only call " +
-                 "again with apply=true once they have agreed; the answer then has the focus as the game holds it. " +
-                 "Unknown or ambiguous areas come back with the matching ones; get_scouting lists the existing " +
-                 "focuses. Refused while a match is being played.")]
+    [Description("Create a recruitment focus (a standing brief the club's scouts work to; the game assigns the " +
+                 "scouts), as the game's focus wizard does. The dry run checks every value against the game; " +
+                 "unknown or ambiguous areas come back with the matching ones. get_scouting lists the existing " +
+                 "focuses.")]
     public static async Task<string> CreateRecruitmentFocus(
         IHttpClientFactory httpFactory,
         [Description("The focus's name, as the user will see it in the game; it must differ from the club's other focuses.")]
         string name,
-        [Description("Where to scout, by name in the game's display language (e.g. 'Spain', 'Central Europe', " +
-                     "'South America' in an English game), each a competition, nation, region or continent. Names repeat across kinds " +
-                     "(a nation and a continent, a region and its continent): prefix the kind to pick one, e.g. " +
-                     "'nation:Spain', 'region:Central Europe', 'continent:Europe', 'competition:Ligue 1', or add its " +
-                     "group in brackets, e.g. 'Premiership (Scotland)'.")]
+        [Description("Where to scout: competitions, nations, regions or continents by name (e.g. 'Spain', " +
+                     "'Central Europe'). Where names repeat across kinds, prefix the kind ('nation:Spain', " +
+                     "'region:Central Europe', 'continent:Europe', 'competition:Ligue 1') or add the group in " +
+                     "brackets ('Premiership (Scotland)').")]
         List<string>? areas = null,
         [Description("Position codes to look for: GK, DR, DCR, DC, DCL, DL, WBR, DMR, DM, DML, WBL, MR, MCR, MC, MCL, " +
                      "ML, AMR, AMCR, AMC, AMCL, AML, STR, ST, STL. Leave out for any position.")]
@@ -172,7 +139,7 @@ public static class ScoutingTools
         int? minAbilityStars = null,
         [Description("The potential ability stars a player needs, on the same scale; the game's default otherwise.")]
         int? minPotentialStars = null,
-        [Description("False (the default) only checks and plans. True creates the focus: only once the user has agreed.")]
+        [Description("True creates the focus: only once the user agrees.")]
         bool apply = false)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
@@ -185,14 +152,13 @@ public static class ScoutingTools
     }
 
     [McpServerTool(Name = "remove_recruitment_focus")]
-    [Description("Remove one of the club's recruitment focuses in the running game, as the scouting screen's remove " +
-                 "does: its scouts stop working on it. By default a dry run that names the focus; call again with " +
-                 "apply=true once the user has agreed. Refused while a match is being played.")]
+    [Description("Remove one of the club's recruitment focuses: its scouts stop working on it. The dry run names " +
+                 "the focus.")]
     public static async Task<string> RemoveRecruitmentFocus(
         IHttpClientFactory httpFactory,
         [Description("The focus's id, from get_scouting.")]
         int focusId,
-        [Description("False (the default) only checks. True removes the focus: only once the user has agreed.")]
+        [Description("True removes the focus: only once the user agrees.")]
         bool apply = false)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
@@ -202,17 +168,12 @@ public static class ScoutingTools
     }
 
     [McpServerTool(Name = "scout_player")]
-    [Description("Send a scout to watch a player, through the player's own menu in the running game (as the user " +
-                 "would right-click him): a named scout or other member of staff, or any scout. The player must be in " +
-                 "one of the user's scouting lists (get_scouted_players: the recommendations, the shortlist, a focus's " +
-                 "players, the player search's results), or have been found with search_database. By default a dry run that returns the menu entry it would pick, " +
-                 "in the game's language; " +
-                 "call again with apply=true once the user has agreed. The dry run also gives the scouting budget (spent " +
-                 "and left this season) and the game's own confirmation message: scouting has no price up front, it " +
-                 "costs travel, accommodation and expenses as the scout works, more for each match watched, and the " +
-                 "message says so and whether the player is within the scouting network. Show the user both before " +
-                 "applying. When the game words its message as a warning (confirmationIsWarning), applying is refused. " +
-                 "An unknown name returns everyone the game offers. Refused while a match is being played.")]
+    [Description("Send a scout (or another staff member the game offers) to watch a player, through his menu in " +
+                 "the game. He must be in one of the user's scouting lists (get_scouted_players) or found with " +
+                 "search_database. The dry run gives the menu entry, the scouting budget and the game's " +
+                 "confirmation message (scouting costs travel and expenses as the scout works): show the user " +
+                 "both. Applying is refused when the message is a warning (confirmationIsWarning). An unknown " +
+                 "scout name returns everyone offered.")]
     public static async Task<string> ScoutPlayer(
         IHttpClientFactory httpFactory,
         [Description("The player's FM id, from get_scouted_players or search_database.")]
@@ -224,7 +185,7 @@ public static class ScoutingTools
         [Description("How long: UntilFullKnowledge (the default), OneWeek, TwoWeeks, OneMonth, TwoMonths, ThreeMonths, " +
                      "OneMatch, TwoMatches, ThreeMatches or FourMatches.")]
         string duration = "UntilFullKnowledge",
-        [Description("False (the default) only checks. True sends the scout: only once the user has agreed.")]
+        [Description("True sends the scout: only once the user agrees.")]
         bool apply = false)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
@@ -237,21 +198,13 @@ public static class ScoutingTools
     }
 
     [McpServerTool(Name = "scout_team")]
-    [Description("Send scouts to watch every player of a team, one assignment per player, through each player's own " +
-                 "menu in the running game, as scout_player does for one: a named scout or other member of staff, or any " +
-                 "scout. Players already being scouted are skipped, as are those the game won't offer (each skip comes with " +
-                 "its reason). The team can be any of the user's league or competitions (get_team), or any club found with " +
-                 "search_database (its id, or a person's clubId). By default a dry run that lists the players and the " +
-                 "menu entry it would pick, in the game's language, with the scouting budget (spent and left this season, " +
-                 "in pounds) and the game's own confirmation message about costs: scouting has no price up front, each " +
-                 "assignment costs travel, accommodation and expenses as the scout works, more for each match watched. " +
-                 "Show the user how many players it covers, the budget and the message, and ask. To apply, call again " +
-                 "with apply=true and expectedPlayers set to the dry run's count: if the plan has changed since, nothing " +
-                 "is sent. Players the game warns against are skipped. Applying stops at the first player the game " +
-                 "refuses and says so, " +
-                 "keeping the ones already sent. A squad takes about a second per player. Refused while a match is being " +
-                 "played. This isn't the game's team report (a pre-match report on the team as a whole, which the staff " +
-                 "request before each match): it watches the players one by one.")]
+    [Description("Send scouts to watch every player of a team, one assignment each as scout_player does (team id " +
+                 "from get_team, get_matches or search_database). Players already being scouted, or that the " +
+                 "game won't offer or warns against, are skipped with the reason. The dry run lists the players, " +
+                 "the menu entry, the budget and the game's cost message: show the user the count, budget and " +
+                 "message. Apply with expectedPlayers set to the dry run's count (nothing is sent if the plan " +
+                 "changed); it stops at the first refusal, keeping those sent. About a second per player. Not " +
+                 "the game's pre-match team report.")]
     public static async Task<string> ScoutTeam(
         IHttpClientFactory httpFactory,
         [Description("The team's FM id: from get_team, get_matches or search_database.")]
@@ -262,7 +215,7 @@ public static class ScoutingTools
         [Description("How long: UntilFullKnowledge (the default), OneWeek, TwoWeeks, OneMonth, TwoMonths, ThreeMonths, " +
                      "OneMatch, TwoMatches, ThreeMatches or FourMatches.")]
         string duration = "UntilFullKnowledge",
-        [Description("False (the default) only checks. True sends the scouts: only once the user has agreed.")]
+        [Description("True sends the scouts: only once the user agrees.")]
         bool apply = false,
         [Description("Needed with apply=true: the number of players the dry run listed (its count), as the user agreed to it.")]
         int? expectedPlayers = null)
@@ -277,13 +230,9 @@ public static class ScoutingTools
     }
 
     [McpServerTool(Name = "shortlist_player")]
-    [Description("Add a player to one of the user's shortlists ('sélections' in a French game), or take him off, " +
-                 "through the player's own menu in the running game. The player must be in one of the user's scouting " +
-                 "lists, the player search's results included (get_scouted_players), or have been listed by " +
-                 "search_database or get_competition_stats. The user's shortlists are in get_scouting; once there are " +
-                 "several, name the one to add him to. By default a dry run that returns the menu entry it would pick " +
-                 "(e.g. 'Add to shortlist > Moneyball > Indefinitely'); call again with apply=true once the user has " +
-                 "agreed. Refused while a match is being played.")]
+    [Description("Add a player to one of the user's shortlists, or take him off, through his menu in the game. " +
+                 "He must be in a scouting list (get_scouted_players) or found by search_database or " +
+                 "get_competition_stats. Name the shortlist once the user has several (get_scouting lists them).")]
     public static async Task<string> ShortlistPlayer(
         IHttpClientFactory httpFactory,
         [Description("The player's FM id, from get_scouted_players, search_database or get_competition_stats.")]
@@ -295,7 +244,7 @@ public static class ScoutingTools
         bool remove = false,
         [Description("When adding, how long he stays: Indefinitely (the default), OneMonth, ThreeMonths, SixMonths or OneYear.")]
         string duration = "Indefinitely",
-        [Description("False (the default) only checks. True changes the shortlist: only once the user has agreed.")]
+        [Description("True changes the shortlist: only once the user agrees.")]
         bool apply = false)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
@@ -309,18 +258,14 @@ public static class ScoutingTools
     }
 
     [McpServerTool(Name = "create_shortlist")]
-    [Description("Make a new shortlist ('sélection' in a French game) in the running game, by name, as its 'new " +
-                 "shortlist' dialog does, e.g. to gather players found with get_competition_stats; shortlist_player " +
-                 "then adds players to it by name. By default a dry run that checks the name (1 to 100 characters, not " +
-                 "already a shortlist's) and lists the user's shortlists; call again with apply=true once the user has " +
-                 "agreed. The game only makes it while its shortlist screen is open: ask the user to open that screen " +
-                 "first. Renaming, deleting and switching the list the shortlist screen shows aren't covered yet. " +
-                 "Refused while a match is being played.")]
+    [Description("Make a new shortlist by name, as the game's 'new shortlist' dialog does, for shortlist_player " +
+                 "to add to. The game only makes it while its shortlist screen is open: ask the user to open it " +
+                 "first. Renaming, deleting and switching lists aren't covered.")]
     public static async Task<string> CreateShortlist(
         IHttpClientFactory httpFactory,
         [Description("The new shortlist's name.")]
         string name,
-        [Description("False (the default) only checks. True makes the shortlist: only once the user has agreed.")]
+        [Description("True makes the shortlist: only once the user agrees.")]
         bool apply = false)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");

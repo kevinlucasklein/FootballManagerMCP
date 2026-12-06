@@ -17,8 +17,13 @@ changes from the tools while a match is on in any case. Never set `includeHidden
 1. `get_match_alerts`, always first: a short list of what needs attention (injuries, tired legs, bookings, their
    danger men and who faces them, ours struggling or rattled, chances, a hard press, the assistant). A 400 means no
    match is on: ask the user to start it, then pause it or wait for half-time.
-   Then `get_live_match` for the detail the decisions need: the first time in a match in full; later with
-   `players: "Pitch"`, or one `side`, when that's all a question needs.
+   Then `get_live_match`, the first time in a match in full. It is about 15 KB, so after that ask only for the part a
+   decision needs:
+   - a substitution: `side: "Us"` (the bench comes with it);
+   - countering them, their shape or danger men: `side: "Them", players: "Pitch"`;
+   - a shape or role change of ours: `side: "Us", players: "Pitch"`;
+   - just the score, team numbers and assistant: `players: "None"`.
+   If the alerts already answer the user's question, don't read the live match again at all.
 2. The first time in a match, also read, in parallel:
    - The notebook: the match's note (the plan made before it), the opponent's note, and the season's `Season.md` log
      (`list_notes` for the club's season folder, then `read_notes`). Judge the match against the plan, and use what
@@ -26,7 +31,8 @@ changes from the tools while a match is on in any case. Never set `includeHidden
    - `get_tactics`: your eleven's roles in both phases and their role ratings, which the live match doesn't give.
    - `get_team` on the opponent: how they usually play at this venue (possession, pressing, shapes, regular starters).
      It shows whether today is their normal plan or a special one.
-   Later in the same match, read only `get_live_match` again, unless a change was made since (then `get_tactics`).
+   Later in the same match, don't read these again: start each check with `get_match_alerts`, then the trimmed
+   `get_live_match` above if needed, and `get_tactics` only when a change was made since.
 3. Only when a decision needs it:
    - `get_role_fit` for a position, to see which bench player suits the role. The bench is the match squad: youth
      players not in it can't come on.

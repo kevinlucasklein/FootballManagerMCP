@@ -7,11 +7,9 @@ namespace McpServer.Tools;
 public static class CompetitionsTools
 {
     [McpServerTool(Name = "get_competitions")]
-    [Description("List the leagues whose stats screens get_competition_stats can read, live from the user's running " +
-                 "Football Manager 27 save: the user's league first, then every league the game plays out in the " +
-                 "nations of the user's continent, each with its FM id, nation and the game's reputation for it (the " +
-                 "higher, the stronger: compare with the user's league to find leagues of a similar level). Names are " +
-                 "in the game's display language. This only reads.")]
+    [Description("List the leagues get_competition_stats can read: the user's league first, then every league of " +
+                 "the user's continent, each with its FM id, nation and reputation (higher is stronger: compare " +
+                 "with the user's league to find leagues of a similar level).")]
     public static async Task<string> GetCompetitions(IHttpClientFactory httpFactory)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
@@ -20,21 +18,12 @@ public static class CompetitionsTools
     }
 
     [McpServerTool(Name = "get_competition_stats")]
-    [Description("Rank a league's players by their numbers this season, from the competition's stats screen in the " +
-                 "user's running Football Manager 27 save, and cross-check each one: the way to find players who did " +
-                 "well in the user's league or a similar one. The game keeps each stat's top 100 players; the players " +
-                 "come from the sortBy stat's top 100 (best first, as the game ranks it), narrowed down by the " +
-                 "filters, and each also gets his value and rank in the other stats read where he's in their top 100 " +
-                 "(left out otherwise). For each player: his club's team id, positions (FM's English codes), minutes " +
-                 "for his club this season (all competitions), the stats; what the user's scouting " +
-                 "knows of him (as get_scouted_players gives it: age, club, nation, the scouts' ability and potential " +
-                 "stars on the 0-20 scale, grade and verdict, knowledge level, value and wage ranges, statuses such as " +
-                 "amateur, transfer listed, unhappy); and his contract: its kind (amateur, part-time, full-time), its " +
-                 "term (monthly rolling or fixed), end date (none for amateur terms), wage with its period, the game's " +
-                 "value estimate, asking price, transfer status. Amateurs on monthly terms can be approached without a " +
-                 "fee. Stars stay unknown until a player is scouted (scout_player). Per90 stats are the game's own; " +
-                 "percentages run 0-100. The tables cover this season only and likely reset when the next one starts. " +
-                 "This only reads.")]
+    [Description("Rank a league's players by their numbers this season, from its stats screen (each stat keeps " +
+                 "its top 100): the sortBy stat's top 100, narrowed by the filters, each with his value and rank " +
+                 "in the other stats where he's in their top 100, positions, minutes, what the user's scouting " +
+                 "knows of him (as get_scouted_players) and his contract. The way to find players who did well " +
+                 "in the user's league or a similar one. Amateurs on monthly terms can be approached without a " +
+                 "fee; stars stay unknown until a player is scouted (scout_player). This season only.")]
     public static async Task<string> GetCompetitionStats(
         IHttpClientFactory httpFactory,
         [Description("The stats to read, 1 to 10. General: Appearances, Starts, Minutes, AverageRating, " +
@@ -73,7 +62,7 @@ public static class CompetitionsTools
         int? minMinutes = null,
         [Description("Also list the user's own players, to compare them with the league (left out by default).")]
         bool includeOwnPlayers = false,
-        [Description("How many players to return, 1 to 50 (25 by default). Each is read in full, about 1 KB.")]
+        [Description("How many players, 1 to 50 (25 by default); about 1 KB each.")]
         int limit = 25)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
