@@ -105,7 +105,7 @@ The repo also has **skills** for Claude (see [step 8](#8-optional-install-the-sk
   only recommends: releases, contracts and hiring stay with you in the game.
 - `skills/fm-season-notebook` keeps the season notebook: the season's story so far, how you like to work together
   (`Manager.md`), match notes (plan, key moments, heroes, what worked and what didn't), what worked against each
-  opponent, players to follow and recruitment decisions. A new chat opens with a short catch-up from it, and offers to
+  opponent, players to follow, recruitment decisions, and `Career.md`, a snapshot of your reputation and job market each season to see your standing grow. A new chat opens with a short catch-up from it, and offers to
   wrap up before you leave, so you can start a fresh chat per match or task without losing the thread (and without a
   whole season's history weighing down one chat). Open `Documents\FM Notebook` in Obsidian (Open folder as vault) to read and edit it.
 - `skills/fm-match-day` is the touchline: pause a match (or wait for half-time), ask what to change, and it reads the

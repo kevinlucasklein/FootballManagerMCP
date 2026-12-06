@@ -1,6 +1,6 @@
 ---
 name: fm-season-notebook
-description: Keep the user's Football Manager 27 season notebook, an Obsidian vault on their computer that carries the save's story, the way the user likes to work and what's been learned from one chat to the next, using the football-manager MCP tools (list_notes, read_notes, search_notes, write_note, plus get_matches, get_match, get_team and get_live_match for the facts). Use at the start of a chat about the user's save (to catch up), when the user is about to leave a chat or asks to wrap up, when they ask to remember, note, record or write something down about their save, to review a match and keep it, to write up a season or a run of games, to start a notebook for a club, or ask what was learned, planned or noted before about an opponent, a player, a tactic or the season.
+description: Keep the user's Football Manager 27 season notebook, an Obsidian vault on their computer that carries the save's story, the way the user likes to work and what's been learned from one chat to the next, using the football-manager MCP tools (list_notes, read_notes, search_notes, write_note, plus get_matches, get_match, get_team, get_live_match and get_jobs for the facts). Use at the start of a chat about the user's save (to catch up), when the user is about to leave a chat or asks to wrap up, when they ask to remember, note, record or write something down about their save, to review a match and keep it, to write up a season or a run of games, to start a notebook for a club, ask what was learned, planned or noted before about an opponent, a player, a tactic or the season, or ask how their career and reputation as a manager are growing (a career snapshot); and at the start and end of each season.
 ---
 
 # FM season notebook
@@ -14,6 +14,8 @@ A new chat should feel like the same co-manager picking up where the last one le
 club for the first time. That comes from what is written here: write the story and the user's voice, not only lessons.
 
 ## Layout
+
+`Career.md` at the vault's root: the manager's career across clubs, in dated snapshots (see Career snapshots below).
 
 One folder per club, named as the game names it:
 
@@ -102,6 +104,27 @@ to wrap up (do it without asking when they ask to "save", "wrap up" or "note it"
    something they pushed back on.
 5. Tell the user in one line what was written and where.
 
+## Career snapshots
+
+`Career.md` tracks how the user's standing as a manager grows. Take a snapshot at the start of each season, at its
+end, when the user changes job, and whenever they ask. Offer one at season's end and when the season's first match
+nears without one.
+
+A snapshot comes from `get_jobs` (and `get_matches` for the record), appended under a dated heading
+(`## 2028-05-20: end of 2027-28`):
+
+- **Standing:** the manager's reputation and the club's (0-10,000, the scale boards compare), the job and club, the
+  tactical style the game sees, the coaching and mental attributes (1-20) in one line each.
+- **Season:** league position and record so far, trophies and awards (the career entries).
+- **Job market:** how many open jobs fall in each fit band (Comfortable, Realistic, Stretch, LongShot), and the best
+  two or three reachable ones by name, division and reputation. This is the clearest measure of how far the name
+  carries.
+- **What changed:** from the snapshot before, in a short paragraph: the reputation moved by so much, the job market
+  opened up (or didn't), attributes that grew, and why, in the season's story (a title, a cup run, a bad spell).
+
+The game gives today's numbers only, not past ones: the first snapshot is the baseline. Keep the top of `Career.md`
+a short summary (the clubs managed, the reputation's path, e.g. 1,172 -> 1,900 -> 2,600), updated with each snapshot.
+
 ## Writing
 
 - **The story and the lessons both**: what happened and why it mattered, then what to repeat or avoid, against which
@@ -131,3 +154,5 @@ to wrap up (do it without asking when they ask to "save", "wrap up" or "note it"
   the user gives them or the inbox shows them; the season's `Season.md`; and `Manager.md`, asking the user in a line or
   two how they like to be talked to and what they care about in this save.
 - **"What do we know about X?"**: `search_notes` for X, then read the notes found.
+- **"How's my career going?" / "Take a career snapshot"**: `read_notes` on `Career.md`, then a snapshot as above and
+  the comparison with the last one.

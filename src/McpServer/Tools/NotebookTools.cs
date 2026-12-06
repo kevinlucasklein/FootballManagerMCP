@@ -11,7 +11,7 @@ namespace McpServer.Tools;
 public static class NotebookTools
 {
     private const string Layout =
-        "The notebook's layout: '<Club>/Manager.md' (how the user likes to work: tone, what they care about, running " +
+        "The notebook's layout: 'Career.md' (the manager's career snapshots, across clubs), '<Club>/Manager.md' (how the user likes to work: tone, what they care about, running " +
         "jokes; kept current), '<Club>/Club.md' (the standing picture: board, style, key players, lasting lessons; kept " +
         "current), '<Club>/<Season>/Season.md' (season e.g. '2026-27': '## Story so far' rewritten after each match, " +
         "aims, plan, a dated '## Log' of lessons), '<Club>/<Season>/Matches/<yyyy-MM-dd> <Home> v <Away>.md' (plan, " +
