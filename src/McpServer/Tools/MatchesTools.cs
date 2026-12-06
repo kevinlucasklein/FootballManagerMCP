@@ -61,4 +61,33 @@ public static class MatchesTools
         var response = await http.GetAsync($"/api/v1/matches/{Uri.EscapeDataString(date)}");
         return await response.ReadContentOrError();
     }
+
+    [McpServerTool(Name = "get_live_match")]
+    [Description("Read the match the user's team is playing right now in their Football Manager 27 save, as a manager " +
+                 "on the touchline sees it, live from the game. Best called with the match paused or at half-time. " +
+                 "Returns: competition, period (FirstHalf, HalfTime, SecondHalf...), clock, minute and added time, " +
+                 "the score; both teams side by side (us and them): the shape their positions make (e.g. 4-1-2-2-1), " +
+                 "team numbers by the game's names (BallShare, TotalPossession, TotalShots, ShotsOnTarget, " +
+                 "ExpectedGoals, PassCompletionPercentage, ProgressivePasses, FinalThirdPasses, CrossAttempts, " +
+                 "HeaderCompletionPercentage, TackleCompletionPercentage, OppositionPassesPerDefensiveAction (PPDA: " +
+                 "lower means a harder press), FoulsMade, YellowCards, condition and rating counts...), their share " +
+                 "of the ball by third, and every player, on the pitch in position order, then those who went off, " +
+                 "then the bench: position code, condition (0-100) and its text, match rating, sharpness, morale, " +
+                 "body language, the game's verdict on his match, cards, injury, came on or went off minute, his " +
+                 "non-zero numbers (goals, xG, key passes, dribbles, tackles, interceptions, pressures, possession " +
+                 "won and lost, aerial duels, distance...), and his average spot with and without the ball " +
+                 "(upPitch 0-100 from his own goal, across -100 left to 100 right, from his team's view). Also the " +
+                 "user's tactic in the match (name, mentality, effectiveness, subs and stoppages left), the " +
+                 "assistant's advice so far with the change each proposes, the game's suggested opposition " +
+                 "instructions, the analysts' action zones summary, the latest commentary line, the weather, the " +
+                 "pre-match odds, the user's league row as it would stand now, and the round's other scores. The " +
+                 "opponent's tactic settings and roles aren't shown by the game. This only reads: the user makes " +
+                 "every change in the game. Fails with a 400 when no match is being played and a 503 when the game " +
+                 "isn't running.")]
+    public static async Task<string> GetLiveMatch(IHttpClientFactory httpFactory)
+    {
+        var http = httpFactory.CreateClient("FootballManagerApi");
+        var response = await http.GetAsync("/api/v1/matches/live");
+        return await response.ReadContentOrError();
+    }
 }

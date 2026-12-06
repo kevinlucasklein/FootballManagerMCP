@@ -1,7 +1,9 @@
 using Asp.Versioning;
 using FootballManager.Api.Extensions;
+using FootballManager.Api.Responses.MatchDay;
 using FootballManager.Api.Responses.Matches;
 using FootballManager.Application.Services;
+using FootballManager.Domain.MatchDay;
 using FootballManager.Domain.Matches;
 using Mapster;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -12,7 +14,7 @@ namespace FootballManager.Api.Controllers;
 [ApiController]
 [ApiVersion(Versions.V1)]
 [Route("api/v{version:apiVersion}/[controller]")]
-public class MatchesController(IMatchesService matchesService) : ControllerBase
+public class MatchesController(IMatchesService matchesService, ILiveMatchService liveMatchService) : ControllerBase
 {
     /// <summary>
     /// The user's season so far, read live from the running game: the record over competitive matches (overall, home
@@ -26,6 +28,20 @@ public class MatchesController(IMatchesService matchesService) : ControllerBase
     {
         var result = await matchesService.GetMatchesAsync(includeFriendlies, cancellationToken);
         return result.ToGetResult<SeasonMatches, SeasonMatchesResponse>(m => m.Adapt<SeasonMatchesResponse>());
+    }
+
+    /// <summary>
+    /// The match the user's team is playing, read live: clock, score, both teams' shapes, numbers, action zones and
+    /// players (position, condition, rating, sharpness, morale, body language, cards, numbers, average spots), the
+    /// user's tactic and options left, the assistant's advice, the weather, the odds, the live table row and the round's
+    /// other scores. A 400 when no match is being played.
+    /// </summary>
+    [HttpGet("live")]
+    public async Task<Results<Ok<LiveMatchResponse>, BadRequest, NotFound, ProblemHttpResult>> GetLiveAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var result = await liveMatchService.GetLiveMatchAsync(cancellationToken);
+        return result.ToGetResult<LiveMatch, LiveMatchResponse>(match => match.Adapt<LiveMatchResponse>());
     }
 
     /// <summary>One match in depth: both teams' numbers, the goals, and the user's players with positions, roles and stats.</summary>

@@ -62,6 +62,7 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | | `set_tactic` | Builds or changes a tactic in a slot: shape, roles, lineup, instructions |
 | Matches | `get_matches` | Your season so far, match by match, with the shape you played |
 | | `get_match` | One match in depth: both teams' numbers, goals, red cards, shoot-outs, substitutions, every player's position, role and stats, and the game's post-match analysis |
+| | `get_live_match` | The match you're playing, live (pause it first): clock, score, both teams' shapes, numbers and share of the ball by third, every player's position, condition, rating, body language, cards, numbers and average spot, your tactic and subs left, the assistant's advice, the weather, the live table and other scores. Only reads |
 | Opponents | `get_team` | A scouting report on any team: record, style home and away, usual shapes and starters, squad |
 | Scouting | `get_scouting` | Your recruitment set-up: scouts, focuses, budget |
 | | `get_scouted_players` | Players from a scouting list (recommendations, shortlist, a focus, the player search) |
@@ -97,6 +98,10 @@ The repo also has **skills** for Claude (see [step 8](#8-optional-install-the-sk
   Asked how to make the club profitable, it works out the monthly gap from the
   month-by-month figures, checks the board's forecast against them, and ranks the savings and income that close it. It
   only recommends: releases, contracts and hiring stay with you in the game.
+- `skills/fm-match-day` is the touchline: pause a match (or wait for half-time), ask what to change, and it reads the
+  match like a manager on the sideline (score and clock, both shapes, where the game is won and lost, player duels,
+  tiring legs, cards, body language, the bench, the weather) and gives a short ranked list of changes with the evidence
+  for each, the assistant's advice weighed rather than repeated. You make the changes in the game.
 
 ## Safety
 
@@ -283,10 +288,12 @@ For Claude Code, copy the skills into your personal skills folder:
 ```powershell
 Copy-Item -Recurse C:\Code\MCPFM\skills\fm-tactical-analysis $HOME\.claude\skills\
 Copy-Item -Recurse C:\Code\MCPFM\skills\fm-moneyball $HOME\.claude\skills\
+Copy-Item -Recurse C:\Code\MCPFM\skills\fm-match-day $HOME\.claude\skills\
 ```
 
 **Check:** in a new Claude Code session, asking "review my tactics" makes Claude use the `fm-tactical-analysis` skill,
-and "where am I wasting money on wages?" the `fm-moneyball` skill.
+"where am I wasting money on wages?" the `fm-moneyball` skill, and "what should I change?" during a paused match the
+`fm-match-day` skill.
 
 ### 9. First conversation
 

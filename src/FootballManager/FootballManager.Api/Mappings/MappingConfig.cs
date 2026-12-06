@@ -52,6 +52,19 @@ public class MappingConfig
         config.NewConfig<PlayerRoleRating, FootballManager.Api.Responses.Tactics.PlayerRoleRatingResponse>()
             .Map(dest => dest.IsYouth, src => src.IsYouth ? true : (bool?)null);
 
+        // A live player's flags are sent only when true, and his numbers only when he has any.
+        config.NewConfig<FootballManager.Domain.MatchDay.LivePlayer, FootballManager.Api.Responses.MatchDay.LivePlayerResponse>()
+            .Map(dest => dest.YellowCard, src => src.YellowCard ? true : (bool?)null)
+            .Map(dest => dest.RedCard, src => src.RedCard ? true : (bool?)null)
+            .Map(dest => dest.Injured, src => src.Injured ? true : (bool?)null)
+            .Map(dest => dest.Stats, src => src.Stats.Count > 0 ? src.Stats : null);
+
+        config.NewConfig<FootballManager.Domain.MatchDay.LiveMatch, FootballManager.Api.Responses.MatchDay.LiveMatchResponse>()
+            .Map(dest => dest.IsExtraTime, src => src.IsExtraTime ? true : (bool?)null)
+            .Map(dest => dest.Score, src => src.UserIsHome
+                ? $"{src.Us.Name} {src.Us.Goals}-{src.Them.Goals} {src.Them.Name}"
+                : $"{src.Them.Name} {src.Them.Goals}-{src.Us.Goals} {src.Us.Name}");
+
         config.NewConfig<TacticalPosition, string?>()
             .MapWith(src => src == null ? null : src.Code);
 
