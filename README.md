@@ -58,11 +58,13 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | | `get_youth_squad` | Your club's other teams (every youth team, e.g. U21s, U19s, U18s, and any reserve team), the same way: positions, condition, morale; attributes, stats and contracts on request |
 | Tactics | `get_tactics` | Your three tactic slots with the game's effectiveness ratings, and the active one in full |
 | | `get_role_fit` | Every role at a position, and how each of your players rates in it; with `includeYouth`, the best of your youth and reserve teams too, on the first team's scale (who's ready to call up) |
+| | `get_call_ups` | Your youth and reserve players who'd improve your active tactic: for each slot, those who beat or match the starter or the bench cover in its role |
 | | `get_tactic_options` | Every style, mentality, formation and instruction a tactic can take |
 | | `set_tactic` | Builds or changes a tactic in a slot: shape, roles, lineup, instructions |
 | Matches | `get_matches` | Your season so far, match by match, with the shape you played |
 | | `get_match` | One match in depth: both teams' numbers, goals, red cards, shoot-outs, substitutions, every player's position, role and stats, and the game's post-match analysis |
-| | `get_live_match` | The match you're playing, live (pause it first): clock, score, both teams' shapes, numbers and share of the ball by third, every player's position, condition, rating, body language, cards, numbers and average spot, your tactic and subs left, the assistant's advice, the weather, the live table and other scores. Only reads |
+| | `get_match_alerts` | What needs your attention in the match right now, most pressing first: injuries, tired legs, bookings, their danger men and who of yours faces them, players struggling or rattled, the chances, a hard press, the assistant's advice |
+| | `get_live_match` | The match you're playing, live (pause it first): clock, score, both teams' shapes, numbers and share of the ball by third, every player's position, condition, rating, body language, cards, numbers and average spot, your tactic and subs left, the assistant's advice, the weather, the live table and other scores; can be cut to one side or the players on the pitch. Only reads |
 | Opponents | `get_team` | A scouting report on any team: record, style home and away, usual shapes and starters, squad |
 | Scouting | `get_scouting` | Your recruitment set-up: scouts, focuses, budget |
 | | `get_scouted_players` | Players from a scouting list (recommendations, shortlist, a focus, the player search) |
@@ -83,7 +85,8 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | Staff | `get_staff` | Your backroom: each department against the board's limit, its vacancies and the board's view, and every member of staff's job, contract and attributes |
 | | `run_staff_search` | Runs the game's staff search for a job (out of work only, a minimum reputation), after a dry run and your agreement |
 | | `get_staff_candidates` | The people the staff search found, best for the job first on its key attributes, beside your own staff in it |
-| Finances | `get_finances` | Your club's finances in your display currency: status, balance, transfer and payroll budgets, wages by squad status, the board's forecasts (balance, and each season's turnover, spending, wages and profit), income and spending by line this season and last, this month and last month by line, about 15 months of income, spending and net, ticket prices, sponsorships, debts |
+| Finances | `get_finances` | Your club's finances in your display currency: status, balance, transfer and payroll budgets, wages by squad status, the board's forecasts (balance, and each season's turnover, spending, wages and profit), income and spending by line this season and last, this month and last month by line, about 15 months of income, spending and net, ticket prices, sponsorships, debts; `sections` sends only the parts you need |
+| | `get_profitability` | Whether the club pays its way: the monthly gap, the last 12 and 3 whole months, worst and best months, last month's spending by line marked as your lever or fixed, income by line, and the board's forecast checked against the record |
 | Inbox | `get_inbox` | Your messages, newest first, with forwarded press articles on request |
 | Notebook | `list_notes`, `read_notes`, `search_notes` | Your season notebook: an Obsidian vault on your computer (`Documents\FM Notebook`) where what's learned about your club, matches, opponents and players is kept between chats |
 | | `write_note` | Adds to or rewrites a note in the notebook (never touches the game) |

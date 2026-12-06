@@ -15,7 +15,8 @@ namespace FootballManager.Api.Controllers;
 [ApiController]
 [ApiVersion(Versions.V1)]
 [Route("api/v{version:apiVersion}/[controller]")]
-public class TacticsController(ITacticsService tacticsService, ITacticEditingService tacticEditingService) : ControllerBase
+public class TacticsController(
+    ITacticsService tacticsService, ITacticEditingService tacticEditingService, ICallUpsService callUpsService) : ControllerBase
 {
     /// <summary>
     /// The user's three tactic slots with the game's tactical effectiveness ratings, and the active tactic in full,
@@ -27,6 +28,19 @@ public class TacticsController(ITacticsService tacticsService, ITacticEditingSer
     {
         var result = await tacticsService.GetTacticsAsync(cancellationToken);
         return result.ToGetResult<TeamTactics, TeamTacticsResponse>(t => t.Adapt<TeamTacticsResponse>());
+    }
+
+    /// <summary>
+    /// The youth and reserve players who would improve the active tactic: for each slot of its lineup (in or out of
+    /// possession), those rating above or level with the starter, or with the best cover outside the eleven, in the
+    /// slot's role, each listed once at the slot where he compares best.
+    /// </summary>
+    [HttpGet("call-ups")]
+    public async Task<Results<Ok<CallUpsResponse>, BadRequest, NotFound, ProblemHttpResult>> GetCallUpsAsync(
+        [FromQuery] bool inPossession = true, CancellationToken cancellationToken = default)
+    {
+        var result = await callUpsService.GetCallUpsAsync(inPossession, cancellationToken);
+        return result.ToGetResult<CallUps, CallUpsResponse>(callUps => callUps.Adapt<CallUpsResponse>());
     }
 
     /// <summary>Every role available at a position, with the squad players best rated in each.</summary>

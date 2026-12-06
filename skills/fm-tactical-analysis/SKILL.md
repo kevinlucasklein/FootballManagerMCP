@@ -1,6 +1,6 @@
 ---
 name: fm-tactical-analysis
-description: Analyse the user's Football Manager 27 tactics against their squad, their results and their opponents, and build or change a tactic in the game, using the football-manager MCP tools (get_tactics, get_role_fit, get_squad, get_youth_squad, get_matches, get_match, get_team, get_tactic_options, set_tactic, list_notes, read_notes, search_notes, write_note). Use when the user asks to review, assess, improve or create a tactic, whether a tactic suits their players, which of their tactic slots to use, who should play where or in which role, which youth players are ready to step up, the best tactic for every player at the club (youth teams included), why a tactic isn't working, how to approach a match or an opponent, or to set a tactic up for a match.
+description: Analyse the user's Football Manager 27 tactics against their squad, their results and their opponents, and build or change a tactic in the game, using the football-manager MCP tools (get_tactics, get_role_fit, get_call_ups, get_squad, get_youth_squad, get_matches, get_match, get_team, get_tactic_options, set_tactic, list_notes, read_notes, search_notes, write_note). Use when the user asks to review, assess, improve or create a tactic, whether a tactic suits their players, which of their tactic slots to use, who should play where or in which role, which youth players are ready to step up, the best tactic for every player at the club (youth teams included), why a tactic isn't working, how to approach a match or an opponent, or to set a tactic up for a match.
 ---
 
 # FM tactical analysis
@@ -27,9 +27,9 @@ wants, write a tactic into the game with `set_tactic`. Every tool reads the live
    it: a low pressing count may be their choice, not the plan failing.
 3. Call `get_role_fit` only for the positions the first pass flags (step 2). Use one call per position and phase,
    with the base code (`DC` for a DCL slot), and always with `includeYouth: true`, so the club's youth and reserve
-   teams are weighed beside the first team. Don't call it for every position by reflex, except when the question is
-   the best tactic or eleven for the whole club: then call it for each position the shapes in question use, both
-   phases.
+   teams are weighed beside the first team. Don't call it for every position by reflex. For the youth players who'd
+   improve the active tactic, `get_call_ups` does the comparison slot by slot in one call; use `get_role_fit` only
+   for shapes other than the active one.
 4. Call `get_team` for the opponent when the question is about a coming match (how they play home or away, their
    shapes and regular starters), or about a result against them.
 5. Call `get_squad` with `includeStats: true` when finishing or creativity is in question (xG overperformance, xG per
@@ -126,8 +126,9 @@ Work through these in order and keep notes. Only the conclusions go into the rep
    - High complexity with low comprehension argues for simplifying instructions.
 6. **Alternatives.** Use the other slots, the game's recommended styles, and how each tactic actually did, to judge
    whether the user should switch, adapt, or keep the current tactic for now.
-7. **The whole club.** For the shapes worth considering, build the best eleven from every player at the club, first
-   team and youth together, one player per slot, from `get_role_fit` with `includeYouth: true`. Say which shape gets
+7. **The whole club.** `get_call_ups` lists the youth players who beat or match a starter, or the bench cover, in the
+   active tactic's slots. For other shapes worth considering, build the best eleven from every player at the club,
+   first team and youth together, one player per slot, from `get_role_fit` with `includeYouth: true`. Say which shape gets
    the most from the club as a whole, and which youth players it needs: those are the call-ups. Where a shape only
    works with several youth players, say so; the game's effectiveness scores don't see them until they're called up.
 

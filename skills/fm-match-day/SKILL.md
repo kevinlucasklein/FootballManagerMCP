@@ -1,6 +1,6 @@
 ---
 name: fm-match-day
-description: Act as the user's touchline assistant during a Football Manager 27 match they are playing, using the football-manager MCP tools (get_live_match, get_tactics, get_role_fit, get_team, get_squad, list_notes, read_notes, write_note). Use when a match is on (usually paused, or at half-time) and the user asks what to change, how the match is going, who to substitute, how to counter the opponent, whether to attack or protect a lead, what to say at half-time, which shout to use, or whether the assistant's advice is right.
+description: Act as the user's touchline assistant during a Football Manager 27 match they are playing, using the football-manager MCP tools (get_match_alerts, get_live_match, get_tactics, get_role_fit, get_team, get_squad, list_notes, read_notes, write_note). Use when a match is on (usually paused, or at half-time) and the user asks what to change, how the match is going, who to substitute, how to counter the opponent, whether to attack or protect a lead, what to say at half-time, which shout to use, or whether the assistant's advice is right.
 ---
 
 # FM match day
@@ -14,8 +14,11 @@ changes from the tools while a match is on in any case. Never set `includeHidden
 
 ## 1. Gather
 
-1. `get_live_match`, always first. A 400 means no match is on: ask the user to start it, then pause it or wait for
-   half-time.
+1. `get_match_alerts`, always first: a short list of what needs attention (injuries, tired legs, bookings, their
+   danger men and who faces them, ours struggling or rattled, chances, a hard press, the assistant). A 400 means no
+   match is on: ask the user to start it, then pause it or wait for half-time.
+   Then `get_live_match` for the detail the decisions need: the first time in a match in full; later with
+   `players: "Pitch"`, or one `side`, when that's all a question needs.
 2. The first time in a match, also read, in parallel:
    - The notebook: the match's note (the plan made before it), the opponent's note, and the season's `Season.md` log
      (`list_notes` for the club's season folder, then `read_notes`). Judge the match against the plan, and use what

@@ -82,12 +82,35 @@ public static class MatchesTools
                  "instructions, the analysts' action zones summary, the latest commentary line, the weather, the " +
                  "pre-match odds, the user's league row as it would stand now, and the round's other scores. The " +
                  "opponent's tactic settings and roles aren't shown by the game. This only reads: the user makes " +
-                 "every change in the game. Fails with a 400 when no match is being played and a 503 when the game " +
-                 "isn't running.")]
-    public static async Task<string> GetLiveMatch(IHttpClientFactory httpFactory)
+                 "every change in the game. For a quick check of what needs attention, get_match_alerts is much " +
+                 "shorter; side and players trim this answer. Fails with a 400 when no match is being played and a " +
+                 "503 when the game isn't running.")]
+    public static async Task<string> GetLiveMatch(
+        IHttpClientFactory httpFactory,
+        [Description("Which teams to send: Both (default), Us or Them.")] string side = "Both",
+        [Description("Which players: All (default, the bench included), Pitch (only those on the pitch) or None.")]
+        string players = "All")
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
-        var response = await http.GetAsync("/api/v1/matches/live");
+        var response = await http.GetAsync(
+            $"/api/v1/matches/live?side={Uri.EscapeDataString(side)}&players={Uri.EscapeDataString(players)}");
+        return await response.ReadContentOrError();
+    }
+
+    [McpServerTool(Name = "get_match_alerts")]
+    [Description("What needs the manager's attention in the match the user's team is playing right now, worked out " +
+                 "from the live match in their Football Manager 27 save: a short list, most pressing first, each " +
+                 "with its evidence: injuries and red cards, players under 60% condition (injury risk) or under 70% " +
+                 "(tiring), bookings (ours at risk of a second, theirs to run at), their most dangerous players and " +
+                 "which of ours face them (their right is our left), ours struggling (rated under 6.4 after 20') or " +
+                 "rattled (body language), a gap in chances (xG), a hard press (PPDA under 10), and the assistant's " +
+                 "latest advice; with the minute, score and subs left. Much shorter than get_live_match: call it " +
+                 "first, then get_live_match for the detail a decision needs. This only reads. Fails with a 400 when " +
+                 "no match is being played.")]
+    public static async Task<string> GetMatchAlerts(IHttpClientFactory httpFactory)
+    {
+        var http = httpFactory.CreateClient("FootballManagerApi");
+        var response = await http.GetAsync("/api/v1/matches/live/alerts");
         return await response.ReadContentOrError();
     }
 }

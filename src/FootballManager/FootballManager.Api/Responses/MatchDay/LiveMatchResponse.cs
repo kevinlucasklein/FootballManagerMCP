@@ -18,8 +18,10 @@ public class LiveMatchResponse
     /// <summary>E.g. "Caersws 1-0 Cardiff Draconians".</summary>
     public string? Score { get; set; }
 
-    public required LiveTeamResponse Us { get; set; }
-    public required LiveTeamResponse Them { get; set; }
+    /// <summary>Left out when only their side was asked for.</summary>
+    public LiveTeamResponse? Us { get; set; }
+    /// <summary>Left out when only our side was asked for.</summary>
+    public LiveTeamResponse? Them { get; set; }
     public LiveTacticResponse? Tactic { get; set; }
     public List<MatchAdviceResponse> AssistantAdvice { get; set; } = [];
     public List<string> OppositionInstructionSuggestions { get; set; } = [];

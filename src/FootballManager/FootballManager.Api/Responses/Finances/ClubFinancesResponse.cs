@@ -17,29 +17,29 @@ public class ClubFinancesResponse
     public long? TransferBudget { get; set; }
     public long? TransferBudgetNextSeason { get; set; }
     public required PayrollResponse Payroll { get; set; }
-    public List<BalancePointResponse> Projections { get; set; } = [];
-    public List<BalancePointResponse> BalanceHistory { get; set; } = [];
+    public List<BalancePointResponse>? Projections { get; set; } = [];
+    public List<BalancePointResponse>? BalanceHistory { get; set; } = [];
 
     /// <summary>Lines with nothing in them are left out.</summary>
-    public List<FinanceLineResponse> IncomeThisSeason { get; set; } = [];
-    public List<FinanceLineResponse> ExpenditureThisSeason { get; set; } = [];
-    public List<FinanceLineResponse> IncomeLastSeason { get; set; } = [];
-    public List<FinanceLineResponse> ExpenditureLastSeason { get; set; } = [];
+    public List<FinanceLineResponse>? IncomeThisSeason { get; set; } = [];
+    public List<FinanceLineResponse>? ExpenditureThisSeason { get; set; } = [];
+    public List<FinanceLineResponse>? IncomeLastSeason { get; set; } = [];
+    public List<FinanceLineResponse>? ExpenditureLastSeason { get; set; } = [];
 
     /// <summary>This month so far, up to today.</summary>
-    public required MonthFinancesResponse ThisMonth { get; set; }
+    public MonthFinancesResponse? ThisMonth { get; set; }
 
-    public required MonthFinancesResponse LastMonth { get; set; }
+    public MonthFinancesResponse? LastMonth { get; set; }
 
     /// <summary>Month by month, oldest first.</summary>
-    public List<MonthTotalsResponse> MonthlyHistory { get; set; } = [];
+    public List<MonthTotalsResponse>? MonthlyHistory { get; set; } = [];
 
     /// <summary>The board's forecast of this season's accounts and the next two's.</summary>
-    public List<SeasonForecastResponse> Forecasts { get; set; } = [];
+    public List<SeasonForecastResponse>? Forecasts { get; set; } = [];
 
     public long? MatchTicketPrice { get; set; }
     public long? SeasonTicketPrice { get; set; }
-    public List<SponsorshipResponse> Sponsorships { get; set; } = [];
+    public List<SponsorshipResponse>? Sponsorships { get; set; } = [];
 
-    public required DebtsResponse Debts { get; set; }
+    public DebtsResponse? Debts { get; set; }
 }

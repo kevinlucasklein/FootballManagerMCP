@@ -10,6 +10,9 @@ public interface ILiveMatchService
 {
     /// <summary>The match the user's team is playing, read live from the game.</summary>
     Task<Result<LiveMatch>> GetLiveMatchAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>What needs the manager's attention in the live match, most pressing first.</summary>
+    Task<Result<MatchAlerts>> GetAlertsAsync(CancellationToken cancellationToken = default);
 }
 
 public class LiveMatchService(ILiveMatchGameClient gameClient) : ILiveMatchService
@@ -29,5 +32,11 @@ public class LiveMatchService(ILiveMatchGameClient gameClient) : ILiveMatchServi
         {
             return Result.Fail<LiveMatch>(new GameUnavailableError(exception.Message));
         }
+    }
+
+    public async Task<Result<MatchAlerts>> GetAlertsAsync(CancellationToken cancellationToken = default)
+    {
+        var match = await GetLiveMatchAsync(cancellationToken);
+        return match.IsSuccess ? Result.Ok(MatchAlertsBuilder.Build(match.Value)) : Result.Fail<MatchAlerts>(match.Errors);
     }
 }

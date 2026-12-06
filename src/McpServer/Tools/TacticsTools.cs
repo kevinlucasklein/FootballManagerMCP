@@ -63,6 +63,25 @@ public static class TacticsTools
         return await response.ReadContentOrError();
     }
 
+    [McpServerTool(Name = "get_call_ups")]
+    [Description("Find the youth and reserve players worth calling up to the user's first team in their running " +
+                 "Football Manager 27 save: for each slot of the active tactic's lineup, the players of the club's " +
+                 "other teams whose rating in the slot's role is above or level with the starter's, or with the best " +
+                 "first-teamer outside the eleven (the cover). Each is listed once, at the slot where he compares " +
+                 "best, with his team, rating (0-20 on the first team's scale), verdict (BetterThanStarter, " +
+                 "LevelWithStarter, BetterThanCover, LevelWithCover), and the starter and cover he's measured " +
+                 "against; also the slots checked. An empty list means nobody below the first team is ready. Calling " +
+                 "a player up is the user's to do in the game. This only reads.")]
+    public static async Task<string> GetCallUps(
+        IHttpClientFactory httpFactory,
+        [Description("True (default) to compare in the in-possession roles, false for the out-of-possession ones.")]
+        bool inPossession = true)
+    {
+        var http = httpFactory.CreateClient("FootballManagerApi");
+        var response = await http.GetAsync($"/api/v1/tactics/call-ups?inPossession={inPossession.ToString().ToLowerInvariant()}");
+        return await response.ReadContentOrError();
+    }
+
     [McpServerTool(Name = "get_tactic_options")]
     [Description("List everything a tactic can be set to in the running game, read live without changing anything: " +
                  "tactical styles, mentalities, the formations the game offers for each phase, every team instruction " +
