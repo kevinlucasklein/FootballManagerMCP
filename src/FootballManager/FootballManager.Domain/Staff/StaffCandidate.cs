@@ -27,6 +27,12 @@ public class StaffCandidate
     /// <summary>His key score is above the best the club has in the job (always true when the job is empty).</summary>
     public bool? BetterThanCurrent { get; set; }
 
+    /// <summary>
+    /// What he's worth against the club's best in the job: better, and worth up to what that one is paid; about as
+    /// good, and worth it only for less (a saving); or filling a vacant job. Null when he's neither.
+    /// </summary>
+    public string? Advice { get; set; }
+
     /// <summary>All his attributes, 1 to 20, by group, when asked for.</summary>
     public Dictionary<string, Dictionary<string, int>>? Attributes { get; set; }
 }

@@ -14,5 +14,11 @@ public class StaffCandidates
     /// <summary>The user's staff in the job, best first; empty when it's vacant.</summary>
     public List<StaffIncumbent> Current { get; set; } = [];
 
+    /// <summary>
+    /// What the club's best in the job is paid, as the game writes it: a better candidate is worth up to it, one about
+    /// as good only for less. Null when the job is vacant.
+    /// </summary>
+    public string? WageToBeat { get; set; }
+
     public List<StaffCandidate> Candidates { get; set; } = [];
 }

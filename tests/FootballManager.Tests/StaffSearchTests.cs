@@ -43,6 +43,44 @@ public class StaffSearchTests
         Assert.True(result.Candidates[0].BetterThanCurrent);
         Assert.Null(result.Candidates[0].Attributes);
         Assert.Equal(101, result.Total);
+        Assert.Equal("$3K p/a", result.WageToBeat);
+        Assert.Equal("Better than Rhys Dawson (5.5 against 2.5): worth hiring for up to $3K p/a, what Rhys Dawson is paid now.",
+            result.Candidates[0].Advice);
+    }
+
+    [Theory]
+    [InlineData(3, "About as good as Rhys Dawson (3 against 2.5): worth it only for less than $3K p/a, what Rhys Dawson is paid now, as a saving.")]
+    [InlineData(2, "About as good as Rhys Dawson (2 against 2.5): worth it only for less than $3K p/a, what Rhys Dawson is paid now, as a saving.")]
+    [InlineData(1, null)]
+    public void A_candidate_about_as_good_is_worth_it_only_for_less_and_a_worse_one_not_at_all(int both, string? advice)
+    {
+        var holder = new StaffIncumbent { Name = "Rhys Dawson", Wage = "$3K p/a", KeyScore = 2.5m };
+
+        Assert.Equal(advice, StaffSearchService.Advice(new StaffCandidate { KeyScore = both }, holder, "Physio"));
+    }
+
+    [Theory]
+    [InlineData("N/A")]
+    [InlineData("$0")]
+    [InlineData(null)]
+    public void An_unpaid_holder_sets_the_price_at_nothing(string? wage)
+    {
+        var holder = new StaffIncumbent { Name = "Dylan Owen", Wage = wage, KeyScore = 3m };
+
+        Assert.Equal("Better than Dylan Owen (6 against 3): worth hiring for up to nothing: Dylan Owen is unpaid.",
+            StaffSearchService.Advice(new StaffCandidate { KeyScore = 6 }, holder, "Physio"));
+    }
+
+    [Fact]
+    public void A_vacant_job_has_no_wage_to_beat()
+    {
+        var result = StaffSearchService.Rank(
+            new StaffSearchFilters { Role = StaffSearchRole.Scout, RoleName = "Scout" }, 1,
+            [new StaffCandidate { Name = "A", Attributes = new() { ["Knowledge"] = new() { ["JudgingPlayerAbility"] = 8 } } }],
+            [], 25, false);
+
+        Assert.Null(result.WageToBeat);
+        Assert.Equal("The club has no Scout: he fills a vacant job, at whatever the budget allows.", result.Candidates[0].Advice);
     }
 
     [Fact]

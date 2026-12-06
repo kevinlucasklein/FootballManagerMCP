@@ -74,7 +74,10 @@ public static class StaffTools
                  "and each candidate: FM id, name, age, job, club (none when out of work), isOutOfWork, reputation " +
                  "(the game's figure: higher is better known, and dearer), key attributes 1 to 20, keyScore and " +
                  "betterThanCurrent (above the best the club has in the job; true when it's vacant). The game " +
-                 "doesn't show what someone out of work would ask to be paid: the user finds that in the game. This " +
+                 "doesn't show what someone out of work would ask to be paid, so the answer gives the price to judge " +
+                 "it by: wageToBeat, what the club's best in the job is paid, and each candidate's advice: better " +
+                 "(worth hiring for up to that wage), about as good (worth it only for less, as a saving), or filling " +
+                 "a vacant job. Pass the advice on: the user sees the actual ask when they offer a contract. This " +
                  "only reads. Fails and says so when the user hasn't opened the game's staff search yet.")]
     public static async Task<string> GetStaffCandidates(
         IHttpClientFactory httpFactory,

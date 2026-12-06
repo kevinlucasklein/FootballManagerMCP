@@ -13,6 +13,9 @@ public class StaffCandidatesResponse
     /// <summary>The club's own staff in the job, best first; empty when it's vacant.</summary>
     public List<StaffIncumbentResponse> Current { get; set; } = [];
 
+    /// <summary>What the club's best in the job is paid: the price a candidate is judged against.</summary>
+    public string? WageToBeat { get; set; }
+
     /// <summary>Best for the job first.</summary>
     public List<StaffCandidateResponse> Candidates { get; set; } = [];
 }

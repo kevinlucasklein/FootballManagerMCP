@@ -162,7 +162,9 @@ For each weak or empty job, one at a time:
 2. `get_staff_candidates`: the people found, best for the job first, rated on its key attributes (`keyScore`, their
    average), beside the club's own staff in that job (`current`) and whether each beats them (`betterThanCurrent`).
 3. Shortlist the two or three best who beat the current holder clearly (a band or more on the key attribute, not a
-   point), preferring the less known (`reputation`) when they're close: they cost less.
+   point), preferring the less known (`reputation`) when they're close: they cost less. Each candidate's `advice`
+   gives the price to judge him by, from `wageToBeat` (what the current holder is paid): a better one is worth up to
+   that wage; one about as good is worth it only for less, as a saving. Give the user that ceiling with each name.
 
 When nobody out of work beats the current holder, say so: the job is fine as it is, and that's a finding too. The
 game doesn't show what someone out of work would ask for: the user sees it when they approach them in the game.

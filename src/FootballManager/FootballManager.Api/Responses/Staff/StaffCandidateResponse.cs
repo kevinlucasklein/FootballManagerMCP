@@ -23,5 +23,8 @@ public class StaffCandidateResponse
     /// <summary>Better than the best the club has in the job (true when it's vacant).</summary>
     public bool? BetterThanCurrent { get; set; }
 
+    /// <summary>Worth it up to what the club's best in the job is paid (better), only for less (about as good), or filling a vacancy.</summary>
+    public string? Advice { get; set; }
+
     public Dictionary<string, Dictionary<string, int>>? Attributes { get; set; }
 }

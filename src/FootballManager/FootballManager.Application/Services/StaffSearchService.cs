@@ -111,7 +111,8 @@ public class StaffSearchService(IStaffSearchGameClient search, IStaffGameClient 
             })
             .OrderByDescending(member => member.KeyScore)
             .ToList();
-        var best = current.Select(member => member.KeyScore).Max();
+        var holder = current.FirstOrDefault(member => member.KeyScore is not null);
+        var best = holder?.KeyScore;
 
         foreach (var candidate in found)
         {
@@ -119,6 +120,8 @@ public class StaffSearchService(IStaffSearchGameClient search, IStaffGameClient 
             candidate.BetterThanCurrent = filters.Role is null || candidate.KeyScore is null
                 ? null
                 : best is null || candidate.KeyScore > best;
+
+            candidate.Advice = filters.Role is null ? null : Advice(candidate, holder, filters.RoleName);
 
             if (!includeAttributes)
             {
@@ -136,8 +139,50 @@ public class StaffSearchService(IStaffSearchGameClient search, IStaffGameClient 
             Total = total,
             KeyAttributes = [.. keys],
             Current = current,
+            WageToBeat = holder?.Wage,
             Candidates = ranked.Take(limit).ToList()
         };
+    }
+
+    // Within this of the club's best, a candidate is about as good: worth having only if he costs less.
+    public const decimal AboutAsGood = 0.5m;
+
+    /// <summary>
+    /// A candidate against the club's best in the job: better, and worth up to that one's wage; about as good, and
+    /// worth it only for less; filling the job when it's vacant; nothing when he's worse.
+    /// </summary>
+    public static string? Advice(StaffCandidate candidate, StaffIncumbent? holder, string? roleName)
+    {
+        if (candidate.KeyScore is not { } score)
+        {
+            return null;
+        }
+
+        if (holder?.KeyScore is not { } best)
+        {
+            return $"The club has no {roleName ?? "one in the job"}: he fills a vacant job, at whatever the budget allows.";
+        }
+
+        var pay = Paid(holder.Wage) is { } wage
+            ? $"{wage}, what {holder.Name} is paid now"
+            : $"nothing: {holder.Name} is unpaid";
+
+        if (score > best + AboutAsGood)
+        {
+            return $"Better than {holder.Name} ({score} against {best}): worth hiring for up to {pay}.";
+        }
+
+        return Math.Abs(score - best) <= AboutAsGood
+            ? $"About as good as {holder.Name} ({score} against {best}): worth it only for less than {pay}, as a saving."
+            : null;
+    }
+
+    // A wage as the game writes it, or null when it isn't one ("N/A", "$0").
+    private static string? Paid(string? wage)
+    {
+        return string.IsNullOrWhiteSpace(wage) || !wage.Any(char.IsDigit) || wage.All(c => !char.IsDigit(c) || c == '0')
+            ? null
+            : wage;
     }
 
     // What the game holds that differs from what was asked: it can quietly leave a step out.
