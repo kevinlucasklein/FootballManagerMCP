@@ -9,6 +9,7 @@ using FootballManager.Api.Responses.Matches;
 using FootballManager.Api.Responses.Messages;
 using FootballManager.Api.Responses.Players;
 using FootballManager.Api.Responses.Scouting;
+using FootballManager.Api.Responses.Staff;
 using FootballManager.Api.Responses.Teams;
 using FootballManager.Api.Responses.Trials;
 using FootballManager.Api.Responses.Tactics.Effectiveness;
@@ -21,6 +22,7 @@ using FootballManager.Domain.Matches;
 using FootballManager.Domain.Messages;
 using FootballManager.Domain.Players;
 using FootballManager.Domain.Scouting;
+using FootballManager.Domain.Staff;
 using FootballManager.Domain.Tactics;
 using FootballManager.Domain.Tactics.Editing;
 using FootballManager.Domain.Tactics.Effectiveness;
@@ -64,6 +66,7 @@ public class MappingConfig
         RegisterCompetitions(config);
         RegisterJobs(config);
         RegisterFinances(config);
+        RegisterStaff(config);
 
         config.NewConfig<DatabaseSearch, DatabaseSearchResponse>()
             .Map(dest => dest.Count, src => src.Results.Count);
@@ -108,6 +111,16 @@ public class MappingConfig
             .Map(dest => dest.Stats, src => src.Stats.ToDictionary(
                 stat => stat.Stat.ToString(),
                 stat => stat.Adapt<CompetitionStatValueResponse>()));
+    }
+
+    // Only the user's own entry says it's him.
+    private static void RegisterStaff(TypeAdapterConfig config)
+    {
+        config.NewConfig<StaffReport, StaffReportResponse>()
+            .Map(dest => dest.Count, src => src.Staff.Count);
+
+        config.NewConfig<StaffMember, StaffMemberResponse>()
+            .Map(dest => dest.IsUser, src => src.IsUser ? true : (bool?)null);
     }
 
     // A squad status's warning flag is left out when false.

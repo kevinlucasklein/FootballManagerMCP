@@ -78,6 +78,7 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | Database | `search_database` | The game's search box: any player, staff member, club, competition or nation in the world |
 | Jobs | `get_jobs` | Your manager (reputation, coaching and mental attributes, personality, languages, career) and every job the game lists as available, each rated against your reputation: Comfortable, Realistic, Stretch or LongShot; and the jobs you've applied for |
 | | `apply_for_job` | Applies for an open job, or declares interest in it, through the team's menu; previews the game's confirmation unless told to apply |
+| Staff | `get_staff` | Your backroom: each department against the board's limit, its vacancies and the board's view, and every member of staff's job, contract and attributes |
 | Finances | `get_finances` | Your club's finances in your display currency: status, balance, transfer and payroll budgets, wages by squad status, the board's forecast, monthly balance, income and spending by line, debts |
 | Inbox | `get_inbox` | Your messages, newest first, with forwarded press articles on request |
 

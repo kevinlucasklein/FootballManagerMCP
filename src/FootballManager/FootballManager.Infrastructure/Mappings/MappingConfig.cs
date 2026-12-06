@@ -6,6 +6,7 @@ using FootballManager.Domain.Jobs;
 using FootballManager.Domain.Matches;
 using FootballManager.Domain.Messages;
 using FootballManager.Domain.Players;
+using FootballManager.Domain.Staff;
 using FootballManager.Domain.Scouting;
 using FootballManager.Domain.Tactics;
 using FootballManager.Domain.Tactics.Editing;
@@ -21,6 +22,7 @@ using FootballManager.Infrastructure.Dtos.Matches;
 using FootballManager.Infrastructure.Dtos.Messages;
 using FootballManager.Infrastructure.Dtos.Players;
 using FootballManager.Infrastructure.Dtos.Scouting;
+using FootballManager.Infrastructure.Dtos.Staff;
 using FootballManager.Infrastructure.Dtos.Tactics;
 using FootballManager.Infrastructure.Dtos.Tactics.Editing;
 using FootballManager.Infrastructure.Dtos.Tactics.Effectiveness;
@@ -76,6 +78,7 @@ public class MappingConfig
         RegisterCompetitions(config);
         RegisterJobs(config);
         RegisterFinances(config);
+        RegisterStaff(config);
     }
 
     // A competition's stats screen, and the contract of a player in it as the game shows the user.
@@ -201,6 +204,32 @@ public class MappingConfig
             .Map(dest => dest.ClubNation, src => IsPerson(src) ? Text(src.ClubNation) : null)
             .Map(dest => dest.League, src => RecordLeague(src))
             .Map(dest => dest.Continent, src => RecordContinent(src));
+    }
+
+    // A role the board allows none of (MaxValue 0) isn't part of the club's set-up and is left out.
+    private static void RegisterStaff(TypeAdapterConfig config)
+    {
+        config.NewConfig<BridgeStaffMemberDto, StaffMember>()
+            .Map(dest => dest.Id, src => src.Id ?? 0)
+            .Map(dest => dest.Name, src => src.Name ?? string.Empty)
+            .Map(dest => dest.Job, src => Text(src.Job))
+            .Map(dest => dest.Personality, src => Text(src.Personality))
+            .Ignore(dest => dest.IsUser)
+            .Ignore(dest => dest.Contract)
+            .Ignore(dest => dest.Attributes);
+
+        config.NewConfig<BridgeStaffDepartmentDto, StaffDepartment>()
+            .Map(dest => dest.Name, src => src.Description ?? string.Empty)
+            .Map(dest => dest.Filled, src => src.Count ?? 0)
+            .Map(dest => dest.Allowed, src => src.MaxValue ?? 0)
+            .Map(dest => dest.Vacancies, src => Text(src.LongString))
+            .Map(dest => dest.BoardView, src => Text(src.StaffSubGroupCountFeedbackString))
+            .Map(dest => dest.Roles, src => (src.StaffSubGroupJobsData ?? new List<BridgeStaffRoleDto>()).Where(role => role.MaxValue > 0).ToList());
+
+        config.NewConfig<BridgeStaffRoleDto, StaffRole>()
+            .Map(dest => dest.Role, src => src.JobString ?? string.Empty)
+            .Map(dest => dest.Filled, src => src.Count ?? 0)
+            .Map(dest => dest.Allowed, src => src.MaxValue ?? 0);
     }
 
     // Amounts the game writes ("$0") are kept as written; the client converts the raw ones.
