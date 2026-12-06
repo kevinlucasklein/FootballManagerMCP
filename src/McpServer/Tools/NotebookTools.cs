@@ -11,13 +11,13 @@ namespace McpServer.Tools;
 public static class NotebookTools
 {
     private const string Layout =
-        "The notebook's layout: '<Club>/Club.md' (the standing picture of the club: the board's expectations, the style " +
-        "and shapes that work, key players, lessons that hold across seasons; kept current, rewritten rather than piled " +
-        "up), '<Club>/<Season>/Season.md' (season e.g. '2026-27': aims, the plan, a dated log of lessons, newest last), " +
-        "'<Club>/<Season>/Matches/<yyyy-MM-dd> <Home> v <Away>.md' (one per match: the plan, touchline notes, the " +
-        "review), '<Club>/Opponents/<Team>.md' (how they play, what worked against them, results), " +
-        "'<Club>/Players/<Name>.md' (players worth following). Notes are Obsidian Markdown: link teams and players as " +
-        "[[Team]] and [[Name]].";
+        "The notebook's layout: '<Club>/Manager.md' (how the user likes to work: tone, what they care about, running " +
+        "jokes; kept current), '<Club>/Club.md' (the standing picture: board, style, key players, lasting lessons; kept " +
+        "current), '<Club>/<Season>/Season.md' (season e.g. '2026-27': '## Story so far' rewritten after each match, " +
+        "aims, plan, a dated '## Log' of lessons), '<Club>/<Season>/Matches/<yyyy-MM-dd> <Home> v <Away>.md' (plan, " +
+        "touchline, key moments, heroes and struggles, what worked, what didn't, lesson), " +
+        "'<Club>/<Season>/Recruitment.md' (targets and decisions, one dated line each), '<Club>/Opponents/<Team>.md', " +
+        "'<Club>/Players/<Name>.md'. Obsidian Markdown: link teams and players as [[Team]] and [[Name]].";
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = false };
 

@@ -25,9 +25,10 @@ changes from the tools while a match is on in any case. Never set `includeHidden
    - just the score, team numbers and assistant: `players: "None"`.
    If the alerts already answer the user's question, don't read the live match again at all.
 2. The first time in a match, also read, in parallel:
-   - The notebook: the match's note (the plan made before it), the opponent's note, and the season's `Season.md` log
-     (`list_notes` for the club's season folder, then `read_notes`). Judge the match against the plan, and use what
-     worked against this opponent before.
+   - The notebook: `Manager.md` (how the user likes to be talked to), the season's `Season.md` (the story so far and
+     the log), the match's note (the plan made before it) and the opponent's note (`list_notes` for the club's
+     folder, then `read_notes`). Judge the match against the plan, use what worked against this opponent before, and
+     know what this match means in the season's story. In a new chat, open with a one-line catch-up before the advice.
    - `get_tactics`: your eleven's roles in both phases and their role ratings, which the live match doesn't give.
    - `get_team` on the opponent: how they usually play at this venue (possession, pressing, shapes, regular starters).
      It shows whether today is their normal plan or a special one.
@@ -149,6 +150,9 @@ Offer to read the match again after the change has had five to ten minutes, or a
 
 - Once the user says what they changed, append a touchline line to the match note with `write_note`: minute, score,
   what was seen, what was changed. Only what the user confirms they did, never what was only suggested.
-- At full time, offer the review: `get_match` for the final numbers, then the lessons into the match note, the season's
-  `Season.md` log and the opponent's note (what worked against them, their dangerous players). Say in one line what was
-  written.
+- Note the big moments as they happen when the user mentions them (a goal, a red card, a change that turned it).
+- At full time, offer the review and the wrap-up (the `fm-season-notebook` skill gives the match note's shape):
+  `get_match` for the final numbers, then fill the match note's key moments, heroes and struggles, what worked, what
+  didn't and the lesson; rewrite the story so far in `Season.md` and append the lesson to its log; add to the
+  opponent's note (what worked against them, their dangerous players, the result); and a dated line in the hero's
+  player note when he's on a run. Say in one line what was written.

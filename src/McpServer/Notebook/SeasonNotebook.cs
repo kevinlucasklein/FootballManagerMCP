@@ -23,9 +23,11 @@ public sealed class SeasonNotebook(string root)
         The season notebook of my Football Manager saves, kept by Claude through the football-manager MCP tools and
         read at the start of each chat. Edit anything: Claude reads it as it is.
 
+        - `<Club>/Manager.md`: how we work together: the tone I like, what I care about, running jokes.
         - `<Club>/Club.md`: the standing picture of the club: the board's expectations, what works, key players.
-        - `<Club>/<Season>/Season.md`: the season's aims, the plan and its lessons, newest last.
-        - `<Club>/<Season>/Matches/`: one note per match: the plan, touchline notes and the review.
+        - `<Club>/<Season>/Season.md`: the story so far, the season's aims, the plan and its lessons, newest last.
+        - `<Club>/<Season>/Matches/`: one note per match: the plan, touchline notes, key moments, heroes and the review.
+        - `<Club>/<Season>/Recruitment.md`: targets scouted, shortlisted, signed or turned down, and why.
         - `<Club>/Opponents/`: one note per opponent: how they play and what worked against them.
         - `<Club>/Players/`: notes on players worth following.
         """;

@@ -11,7 +11,8 @@ wants, write a tactic into the game with `set_tactic`. Every tool reads the live
 
 ## 1. Gather
 
-0. **The notebook.** `list_notes` for the club's folder, then `read_notes` on `Club.md`, the season's `Season.md` and,
+0. **The notebook.** `list_notes` for the club's folder, then `read_notes` on `Manager.md` (how the user likes to work),
+   `Club.md`, the season's `Season.md` (the story so far, the plan, the log) and,
    for a match, the opponent's note and their last match notes. It holds what earlier chats learned: which shapes and
    plans worked, against which opponents, and what the user decided. Build on it, and say when the data now contradicts
    it. An empty notebook is fine: carry on.
@@ -189,7 +190,8 @@ When the user asks for a tactic to be built or changed in the game:
    to confirm on screen.
 8. **Note the plan** for a match in its match note, `<Club>/<Season>/Matches/<yyyy-MM-dd> <Home> v <Away>.md` (frontmatter
    and layout as the `write_note` tool describes): the shape, the eleven and roles, the key instructions and why, against
-   what in the opponent. The touchline and the review build on it.
+   what in the opponent. The touchline and the review build on it. When `get_team` scouted the opponent, append to
+   their note `<Club>/Opponents/<Team>.md` how they're playing now (shapes, style, press, danger men), dated.
 
 Lineup rules: to change who plays, list all eleven, each with a position in both phases; otherwise list only the
 players to change. Player instructions replace a phase's whole list, except groups the role or position locks (a

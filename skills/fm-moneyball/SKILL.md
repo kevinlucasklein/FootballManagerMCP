@@ -22,8 +22,9 @@ shows what the game hides (personality, consistency, potential).
 
 Read these, in parallel where you can:
 
-- The notebook: `Club.md` and the season's `Season.md` (`list_notes` for the club's folder, then `read_notes`): earlier
-  reviews, moves already made or turned down, and the board's aims. Don't recommend again what the user already decided
+- The notebook: `Manager.md`, `Club.md`, the season's `Season.md` and `Recruitment.md` (`list_notes` for the club's
+  folder, then `read_notes`): how the user likes to work, earlier reviews, targets and moves already made or turned
+  down, and the board's aims. Don't recommend again what the user already decided
   against without a new reason.
 
 - `get_profitability` when the question is whether the club pays its way: the monthly gap, the last 12 and 3 whole
@@ -200,4 +201,6 @@ Offer the next step as one question: run the free-agent search, search for staff
 candidates, or offer them trials.
 
 Append the review's verdict and its ranked moves to the season's `Season.md` log with `write_note` (dated, with the
-numbers behind them), and the moves the user later confirms making. Tell the user in one line.
+numbers behind them), and the moves the user later confirms making. Players scouted, shortlisted, trialled, signed or
+turned down go in the season's `Recruitment.md`, one dated line each with the reason (and in the player's note when
+he's one to follow). Tell the user in one line.
