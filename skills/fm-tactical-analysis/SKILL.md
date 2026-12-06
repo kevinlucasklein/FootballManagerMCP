@@ -1,6 +1,6 @@
 ---
 name: fm-tactical-analysis
-description: Analyse the user's Football Manager 27 tactics against their squad, their results and their opponents, and build or change a tactic in the game, using the football-manager MCP tools (get_tactics, get_role_fit, get_squad, get_matches, get_match, get_team, get_tactic_options, set_tactic). Use when the user asks to review, assess, improve or create a tactic, whether a tactic suits their players, which of their tactic slots to use, who should play where or in which role, why a tactic isn't working, how to approach a match or an opponent, or to set a tactic up for a match.
+description: Analyse the user's Football Manager 27 tactics against their squad, their results and their opponents, and build or change a tactic in the game, using the football-manager MCP tools (get_tactics, get_role_fit, get_squad, get_youth_squad, get_matches, get_match, get_team, get_tactic_options, set_tactic). Use when the user asks to review, assess, improve or create a tactic, whether a tactic suits their players, which of their tactic slots to use, who should play where or in which role, which youth players are ready to step up, the best tactic for every player at the club (youth teams included), why a tactic isn't working, how to approach a match or an opponent, or to set a tactic up for a match.
 ---
 
 # FM tactical analysis
@@ -22,13 +22,17 @@ wants, write a tactic into the game with `set_tactic`. Every tool reads the live
    in the slot. Before reading a match's numbers as the tactic's, ask the user whether they changed anything during
    it: a low pressing count may be their choice, not the plan failing.
 3. Call `get_role_fit` only for the positions the first pass flags (step 2). Use one call per position and phase,
-   with the base code (`DC` for a DCL slot). Don't call it for every position by reflex.
+   with the base code (`DC` for a DCL slot), and always with `includeYouth: true`, so the club's youth and reserve
+   teams are weighed beside the first team. Don't call it for every position by reflex, except when the question is
+   the best tactic or eleven for the whole club: then call it for each position the shapes in question use, both
+   phases.
 4. Call `get_team` for the opponent when the question is about a coming match (how they play home or away, their
    shapes and regular starters), or about a result against them.
 5. Call `get_squad` with `includeStats: true` when finishing or creativity is in question (xG overperformance, xG per
    shot, key passes), and with `includeAttributes: true` when a point hinges on attributes, such as pace behind a high
    line, stamina for heavy pressing, or a role's key attributes. Never set `includeHidden` unless the user has
-   explicitly agreed in this conversation.
+   explicitly agreed in this conversation. When a youth player is in contention, `get_youth_squad` gives him on the
+   same terms (same flags), with his team.
 
 ## 2. Read the data
 
@@ -47,6 +51,12 @@ wants, write a tactic into the game with `set_tactic`. Every tool reads the live
 | 12 or less | A real weakness |
 
 Compare against the squad, not in absolute terms: a 15 is the best available if nobody rates higher.
+
+**Youth players** (`isYouth`, with their `team`) are rated on the first team's scale, so a 14 from the U19s is a 14.
+They play for their own team, not the first team: the game's effectiveness scores, `get_tactics` and `set_tactic` see
+the first team only. A youth player in a tactic is a call-up the user makes in the game first. Weigh it: a youth
+player only a point better than a first-teamer is rarely worth taking from his own team's football; one 2+ better, or
+filling a position the first team can't, is.
 
 Role ratings are a blunt measure. They don't see a player's standout quality, such as a passer who makes a chance
 every game from a role he rates 14 in. Before advising that a player be dropped or moved, check his match numbers (key
@@ -93,8 +103,8 @@ Work through these in order and keep notes. Only the conclusions go into the rep
 2. **Squad fit in the active tactic.** For each lineup slot, in each phase:
    - Is the player's rating in the chosen role low compared with the squad? Flag 13 or below.
    - Does the same player rate 2+ higher in another role at that position (`roleOptions`)? That's an easy fix.
-   - Does someone else in the squad rate 2+ higher there? Confirm with `get_role_fit`, and check that player isn't
-     needed elsewhere.
+   - Does someone else at the club, first team or youth, rate 2+ higher there? Confirm with `get_role_fit`
+     (`includeYouth: true`), and check that player isn't needed elsewhere.
    - Is a player out of their natural area, such as a DM playing on the wing?
 3. **Coherence.**
    - Do the in- and out-of-possession shapes and roles balance? Look at who gives width, who creates, who runs in
@@ -112,6 +122,10 @@ Work through these in order and keep notes. Only the conclusions go into the rep
    - High complexity with low comprehension argues for simplifying instructions.
 6. **Alternatives.** Use the other slots, the game's recommended styles, and how each tactic actually did, to judge
    whether the user should switch, adapt, or keep the current tactic for now.
+7. **The whole club.** For the shapes worth considering, build the best eleven from every player at the club, first
+   team and youth together, one player per slot, from `get_role_fit` with `includeYouth: true`. Say which shape gets
+   the most from the club as a whole, and which youth players it needs: those are the call-ups. Where a shape only
+   works with several youth players, say so; the game's effectiveness scores don't see them until they're called up.
 
 Separate what the game says (scores, ratings, advice) from your own reasoning, and never invent attributes or ratings.
 
@@ -125,7 +139,9 @@ Keep it tight. Use this structure:
 3. **Main issues**, ranked, three to five. Each one cites the evidence: players, ratings, scores.
 4. **Suggested changes**, each concrete and doable in the game: "Move X to Y", "Change Z's in-possession role from A to
    B (16 vs 14)", "Swap instruction ...", "Focus training on ...". Lead with the high-impact, low-risk ones.
-5. **Watch out.** Uncertain data (ranges), hidden information you didn't use, and anything only the user can judge
+5. **Call-ups.** The youth players who'd make the eleven or the bench, each with his team, position, role and
+   rating against the first-teamer he'd replace. Leave it out when none would.
+6. **Watch out.** Uncertain data (ranges), hidden information you didn't use, and anything only the user can judge
    (e.g. a player's mood or a planned signing).
 
 Offer to dig into a specific slot, position or player next, or to set the changes up in the game. Don't run more
@@ -151,7 +167,9 @@ When the user asks for a tactic to be built or changed in the game:
 3. **Gather what you need.** `get_tactics` for the current state, `get_tactic_options` for the keys (styles,
    mentalities, each phase's formations, team instructions, player instruction groups), `get_role_fit` for the roles a
    position offers and who suits them, and `get_squad` for player ids and attributes. Choose players on ability and
-   role fit; condition recovers between matches.
+   role fit; condition recovers between matches. `set_tactic` takes first-team players only: a youth player the
+   tactic needs is called up by the user in the game first (move him to the first team's squad). Ask them to, then
+   read `get_squad` again for his place there before the dry run.
 4. **Dry run.** Call `set_tactic` without `apply`. It checks every key, and every role against the player's role table
    at the position, and returns the planned steps. A 400 lists what's wrong.
 5. **Show the plan** in plain football terms (shape in each phase, XI with roles and ratings, mentality, instructions),

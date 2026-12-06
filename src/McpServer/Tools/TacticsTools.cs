@@ -114,7 +114,8 @@ public static class TacticsTools
         PhaseValues? formation = null,
         [Description("Players of the starting eleven to place. To change who plays, list all eleven, each with a " +
                      "position for both phases; otherwise list only the players to change. Exactly one goalkeeper, and " +
-                     "the goalkeeper's slot stays GK.")]
+                     "the goalkeeper's slot stays GK. First-team players only: a youth player has to be called up in " +
+                     "the game first.")]
         List<LineupEntry>? lineup = null,
         [Description("The substitutes by FM id, in the bench's order from its first place (the bench has as many " +
                      "places as the competition allows; the answer says how many if too many are given). Players not " +

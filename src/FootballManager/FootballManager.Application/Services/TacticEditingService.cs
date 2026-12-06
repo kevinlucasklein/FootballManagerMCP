@@ -165,7 +165,7 @@ public class TacticEditingService(ITacticEditorGameClient game) : ITacticEditing
         {
             if (!tactic.Squad.ContainsKey(bench[i]))
             {
-                add($"bench[{i}]", $"No first-team player has id {bench[i]} (get_squad lists their ids).");
+                add($"bench[{i}]", $"No first-team player has id {bench[i]} (get_squad lists their ids; a youth player has to be called up to the first team in the game first).");
             }
             else if (starters.Contains(bench[i]))
             {
@@ -204,7 +204,7 @@ public class TacticEditingService(ITacticEditorGameClient game) : ITacticEditing
 
             if (!tactic.Squad.ContainsKey(change.PlayerId))
             {
-                add($"{property}.playerId", $"No first-team player has id {change.PlayerId} (get_squad lists their ids).");
+                add($"{property}.playerId", $"No first-team player has id {change.PlayerId} (get_squad lists their ids; a youth player has to be called up to the first team in the game first).");
             }
 
             foreach (var inPossession in Phases)
