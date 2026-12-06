@@ -34,5 +34,22 @@ public class ClubFinances
     public List<FinanceLine> IncomeLastSeason { get; set; } = [];
     public List<FinanceLine> ExpenditureLastSeason { get; set; } = [];
 
+    /// <summary>This month so far, up to today.</summary>
+    public MonthFinances ThisMonth { get; set; } = new();
+
+    public MonthFinances LastMonth { get; set; } = new();
+
+    /// <summary>Income, expenditure and player salaries month by month, oldest first (the game keeps about 15 months).</summary>
+    public List<MonthTotals> MonthlyHistory { get; set; } = [];
+
+    /// <summary>The board's forecast of this season's accounts and the next two's.</summary>
+    public List<SeasonForecast> Forecasts { get; set; } = [];
+
+    /// <summary>The price of a ticket for one match, and of a season ticket.</summary>
+    public long? MatchTicketPrice { get; set; }
+    public long? SeasonTicketPrice { get; set; }
+
+    public List<Sponsorship> Sponsorships { get; set; } = [];
+
     public Debts Debts { get; set; } = new();
 }

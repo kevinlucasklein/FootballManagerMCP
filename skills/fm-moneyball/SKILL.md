@@ -1,6 +1,6 @@
 ---
 name: fm-moneyball
-description: Review what the user's Football Manager 27 club spends on its players and staff against what it gets back, and find cheaper or better replacements, using the football-manager MCP tools (get_finances, get_squad, get_staff, get_role_fit, get_competition_stats, get_competitions, run_player_search, get_scouted_players, get_scouting, shortlist_player, offer_trials, search_database, get_inbox). Use when the user asks about value for money, their wage bill, cutting or optimising costs, overpaid or underused players, who to release or replace, cheaper or better replacements, free agents worth a trial, whether their staff are good enough for their jobs, or how to spend a small budget better.
+description: Review what the user's Football Manager 27 club spends on its players and staff against what it gets back, and find cheaper or better replacements, using the football-manager MCP tools (get_finances, get_squad, get_staff, get_role_fit, get_competition_stats, get_competitions, run_player_search, get_scouted_players, get_scouting, shortlist_player, offer_trials, search_database, get_inbox). Use when the user asks about value for money, their wage bill, cutting or optimising costs, overpaid or underused players, who to release or replace, cheaper or better replacements, free agents worth a trial, whether their staff are good enough for their jobs, how to spend a small budget better, or how to make the club profitable: why it loses money, how to break even month to month, where the money goes each month, or whether the board's forecast is believable.
 ---
 
 # FM moneyball
@@ -8,6 +8,9 @@ description: Review what the user's Football Manager 27 club spends on its playe
 Turn the game's own numbers into a verdict on what the club gets for its money, and a short, ranked list of moves:
 who costs more than they give, who should replace them, and which staff jobs are worth paying for. The aim is not
 always to spend less: it is the most quality per pound (or dollar), within the board's budgets.
+
+When the user asks how to make the club profitable, the same review answers it, with section 3's profitability
+analysis leading: where each month's money goes, the monthly gap, and the savings and income that close it.
 
 The user plays the game. Every tool here reads the live game, and the few that write (`run_player_search`,
 `shortlist_player`, `offer_trials`) do so only with `apply: true`, after a dry run and the user's agreement.
@@ -20,8 +23,10 @@ shows what the game hides (personality, consistency, potential).
 Read these, in parallel where you can:
 
 - `get_finances`: balance, budgets (transfer and wage), the payroll against the wage budget, wages by squad status
-  with the game's advised maximum for each, this and last season's income and spending lines, debts, and the
-  projection. This is the money picture.
+  with the game's advised maximum for each, this and last season's income and spending lines, debts, the balance
+  forecast, and month by month: this month so far and last month with their lines, about 15 months of income,
+  expenditure, player salaries and net, the board's season forecasts (turnover, expenditure, wage costs, profit or
+  loss), ticket prices and sponsorship deals. This is the money picture.
 - `get_squad` with `includeContracts: true` and `includeStats: true`: each player's contract (kind, wage, end date,
   squad status, how happy he is with his playing time) and his season (appearances, minutes, average rating,
   goals, assists...). Add `includeAttributes: true` only when you need to compare a player with a replacement.
@@ -52,6 +57,15 @@ Then, for the positions that look weak or expensive, `get_role_fit` for how well
   - Scouts and the chief scout: Judging Player Ability and Judging Player Potential.
   - Analysts: Analysing Data, Tactical Knowledge.
   The user's own attributes are in their manager profile, not here.
+- **Months.** `thisMonth` is so far, up to today: don't compare it with a whole month. `monthlyHistory` is dated by
+  each month's first day; its `playerSalaries` are the player salaries line only, not staff salaries or bonuses
+  (those are in the month's lines). Football money is seasonal: prize money, grants and end-of-season income land in
+  a few months (often the season's last), and the summer has wages but no matches. Judge a month against the same month
+  a year before, and judge the year on a whole season of months, never one month.
+- **The board's forecast is a forecast.** Check it against the history: add up the last full season's monthly nets
+  and compare them with the forecast profit. When they disagree by much, say so, and plan on the history.
+- **Bonuses are a cost of their own**: appearance, goal and clean sheet bonuses can come close to the salaries at a
+  small club. They're set in each contract, so they come down only at a renewal or a new signing.
 - **Controllable and fixed costs.** Wages, staff, scouting and youth spending are the user's levers; ground
   maintenance, tax, league fees and debt repayments are not. Say which is which in the money picture.
 - At small clubs a few pounds of wage buy a lot of quality, and a vacancy is often worse than a cheap hire.
@@ -89,6 +103,32 @@ before another club does.
 - The balance and its projection: is the club losing money, and is the wage bill the reason?
 - Last season against this one: what grew.
 
+### Profitability
+
+When the user wants the club to pay its way, or the club loses money:
+
+- **The gap.** The average monthly net over the last full season and over the months of this one, and the months
+  that lose most. That is what has to close.
+- **Where it goes.** The expenditure lines of last month (and this month so far) by size, each marked as the user's
+  lever or fixed: player salaries, bonuses, staff salaries, youth setup and scouting are levers; ground maintenance,
+  match day expenses, tax, director emoluments, loan repayments and "other" are mostly not.
+- **Where it comes from.** The income lines: gate receipts and match day income (they follow home matches and
+  results), TV, sponsorship (the deals and when they end), grants, fundraising (often the board's, and the biggest
+  line at a small club), prize money. Which of them the user can move, and which only follow results.
+- **What closes it**, each with its monthly effect:
+  - wage savings from the player and staff review above (a year's wage divided by 12);
+  - bonuses brought down at the next renewals;
+  - players sold or loaned out with their wages paid by the other club;
+  - unpaid players (non-contract, amateur) in place of paid ones of the same level;
+  - income the user can move in the game: friendlies (away at bigger clubs for a share of the gate), and asking
+    the board through its budget screens (wage and transfer budget split, scouting budget);
+  - results: a better league finish or a cup run raises gate, prize and TV money; spending that wins matches can
+    pay for itself, and cutting that loses them can cost more than it saves.
+  The ticket prices and sponsorship deals are there to read; whether the user can change them depends on the
+  club and the board, so say to check in the game rather than promising it.
+- **The outlook.** The next months as the history says they'll go, then with the moves, until the season's end:
+  when the balance turns, if it does.
+
 ## 4. Find replacements
 
 Only for the players and jobs the analysis flagged.
@@ -121,13 +161,15 @@ pay, and whether part-time is enough. `search_database` finds a named person onc
 Keep it short and concrete. In this order:
 
 1. **Verdict** in two or three sentences: is the money well spent, and the one or two biggest gains.
-2. **Money picture**: balance, wage budget used and left, transfer budget, the trend, and which costs the user
-   controls.
+2. **Money picture**: balance, wage budget used and left, transfer budget, the monthly trend (a short table of
+   the last months' income, expenditure and net), the board's forecast against the history, and which costs the
+   user controls.
 3. **Players**: a table of the paid players (name, status, wage, minutes, rating, contract end, verdict: keep,
    renew, replace, release, let run down). Call out the free value too.
 4. **Staff**: a table of the jobs (who, key attributes, wage, verdict), with the vacancies the board wants first.
-5. **Moves**, ranked by gain for the money: what to do, the evidence for it, what it costs or saves (per year), and
-   any replacement with his numbers.
+5. **Moves**, ranked by gain for the money: what to do, the evidence for it, what it costs or saves (per month and
+   per year), and any replacement with his numbers. When profitability is the question, end with the outlook: the
+   monthly net now and after the moves, and when the balance turns.
 6. **To do in the game**: the releases, contract talks and staff hires the user makes themselves, step by step.
 7. **Caveats**: what the data can't see (scouting knowledge is partial; estimated wages are the scouts' guesses;
    player wage demands rise with interest from other clubs; releasing a player may upset his friends in the squad).

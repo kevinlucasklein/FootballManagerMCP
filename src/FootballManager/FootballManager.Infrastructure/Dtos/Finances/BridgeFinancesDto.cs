@@ -47,4 +47,58 @@ internal sealed class BridgeFinancesDto
 
     [JsonPropertyName(FinanceConstants.Debts)]
     public List<BridgeDebtDto>? Debts { get; set; }
+
+    [JsonPropertyName(FinanceConstants.IncomeThisMonth)]
+    public long? IncomeThisMonth { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ExpenditureThisMonth)]
+    public long? ExpenditureThisMonth { get; set; }
+
+    [JsonPropertyName(FinanceConstants.IncomeLastMonth)]
+    public long? IncomeLastMonth { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ExpenditureLastMonth)]
+    public long? ExpenditureLastMonth { get; set; }
+
+    [JsonPropertyName(FinanceConstants.IncomeLinesThisMonth)]
+    public List<BridgeFinanceValueDto>? IncomeLinesThisMonth { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ExpenditureLinesThisMonth)]
+    public List<BridgeFinanceValueDto>? ExpenditureLinesThisMonth { get; set; }
+
+    [JsonPropertyName(FinanceConstants.IncomeLinesLastMonth)]
+    public List<BridgeFinanceValueDto>? IncomeLinesLastMonth { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ExpenditureLinesLastMonth)]
+    public List<BridgeFinanceValueDto>? ExpenditureLinesLastMonth { get; set; }
+
+    [JsonPropertyName(FinanceConstants.IncomeHistory)]
+    public List<BridgeGraphPointDto>? IncomeHistory { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ExpenditureHistory)]
+    public List<BridgeGraphPointDto>? ExpenditureHistory { get; set; }
+
+    [JsonPropertyName(FinanceConstants.WageHistory)]
+    public List<BridgeGraphPointDto>? WageHistory { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ForecastTurnover)]
+    public BridgeProjectionsDto? ForecastTurnover { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ForecastExpenditure)]
+    public BridgeProjectionsDto? ForecastExpenditure { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ForecastWages)]
+    public BridgeProjectionsDto? ForecastWages { get; set; }
+
+    [JsonPropertyName(FinanceConstants.ForecastProfitLoss)]
+    public BridgeProjectionsDto? ForecastProfitLoss { get; set; }
+
+    [JsonPropertyName(FinanceConstants.MatchTicketPrice)]
+    public long? MatchTicketPrice { get; set; }
+
+    [JsonPropertyName(FinanceConstants.SeasonTicketPrice)]
+    public long? SeasonTicketPrice { get; set; }
+
+    [JsonPropertyName(FinanceConstants.Sponsorships)]
+    public List<BridgeSponsorshipDto>? Sponsorships { get; set; }
 }

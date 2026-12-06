@@ -12,10 +12,17 @@ public static class FinancesTools
                  "financial status as the game rates it (e.g. Okay, Insecure), its bank balance (negative when " +
                  "overdrawn), this and next season's transfer budget, and the payroll per year: budget, current " +
                  "total, committed, remaining, next season's budget, share used, and basic wages by squad " +
-                 "status, over the same period as the game writes wages in (players, average, highest, and the most the game advises paying). Also the board's balance " +
+                 "status, over the same period as the game writes wages in (players, average, highest, and the most " +
+                 "the game advises paying). Also the board's balance " +
                  "forecast for the end of this season and the next two, the balance month by month, income and " +
                  "expenditure this season and last by line (gate receipts, sponsorship, grants, salaries...; amount " +
-                 "as the game writes it and the exact value), and debts and loans. This only reads. Fails with a 400 " +
+                 "as the game writes it and the exact value), and debts and loans. Month by month: this month so far " +
+                 "and last month, each with income, expenditure, net and their lines; the history of income, " +
+                 "expenditure, player salaries (not staff or bonuses) and net for each month the game keeps (about " +
+                 "15, oldest first); and the " +
+                 "board's forecast of turnover, expenditure, wage costs and profit or loss for this season and the " +
+                 "next two. Also the match and season ticket prices and the sponsorship deals (per season, whole " +
+                 "value, duration, end). This only reads. Fails with a 400 " +
                  "when the manager has no club and a 503 when the game isn't running.")]
     public static async Task<string> GetFinances(IHttpClientFactory httpFactory)
     {

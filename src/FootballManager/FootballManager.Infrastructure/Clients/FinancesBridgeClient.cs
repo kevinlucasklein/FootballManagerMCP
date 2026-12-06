@@ -62,9 +62,100 @@ internal sealed class FinancesBridgeClient(GameBridge bridge) : IFinancesGameCli
             ExpenditureThisSeason = Lines(finances.ExpenditureThisSeason),
             IncomeLastSeason = Lines(finances.IncomeLastSeason),
             ExpenditureLastSeason = Lines(finances.ExpenditureLastSeason),
+            ThisMonth = new MonthFinances
+            {
+                Income = Display(finances.IncomeThisMonth),
+                Expenditure = Display(finances.ExpenditureThisMonth),
+                IncomeLines = Lines(finances.IncomeLinesThisMonth),
+                ExpenditureLines = Lines(finances.ExpenditureLinesThisMonth)
+            },
+            LastMonth = new MonthFinances
+            {
+                Income = Display(finances.IncomeLastMonth),
+                Expenditure = Display(finances.ExpenditureLastMonth),
+                IncomeLines = Lines(finances.IncomeLinesLastMonth),
+                ExpenditureLines = Lines(finances.ExpenditureLinesLastMonth)
+            },
+            MonthlyHistory = MonthlyHistory(finances.IncomeHistory, finances.ExpenditureHistory, finances.WageHistory, Display),
+            Forecasts = Forecasts(
+                finances.ForecastTurnover, finances.ForecastExpenditure, finances.ForecastWages, finances.ForecastProfitLoss, Display),
+            MatchTicketPrice = Display(finances.MatchTicketPrice),
+            SeasonTicketPrice = Display(finances.SeasonTicketPrice),
+            Sponsorships = (finances.Sponsorships ?? [])
+                .Where(deal => !string.IsNullOrWhiteSpace(deal.Name))
+                .Select(deal => new Sponsorship
+                {
+                    Name = deal.Name!,
+                    PerSeason = deal.SponsorshipValuePerSeason,
+                    TotalValue = Display(deal.PropertyValue),
+                    Duration = deal.Duration,
+                    EndDate = deal.EndDate
+                })
+                .ToList(),
             Debts = (finances.Debts?.FirstOrDefault(debt => debt.Title == OverallRow) ?? finances.Debts?.FirstOrDefault())
                 .Adapt<Debts>() ?? new Debts()
         };
+    }
+
+    /// <summary>
+    /// The history graphs joined by month, oldest first. The wage graph has no point for
+    /// a month it doesn't know, so a month can lack its player salaries.
+    /// </summary>
+    internal static List<MonthTotals> MonthlyHistory(
+        List<BridgeGraphPointDto>? income, List<BridgeGraphPointDto>? expenditure, List<BridgeGraphPointDto>? playerSalaries,
+        Func<long?, long?> display)
+    {
+        static Dictionary<string, long?> ByMonth(List<BridgeGraphPointDto>? points) => (points ?? [])
+            .Where(point => point.GraphPointX is not null)
+            .GroupBy(point => point.GraphPointX!)
+            .ToDictionary(month => month.Key, month => month.Last().GraphPointY);
+
+        var earned = ByMonth(income);
+        var spent = ByMonth(expenditure);
+        var paid = ByMonth(playerSalaries);
+        return (income ?? [])
+            .Select(point => point.GraphPointX)
+            .Concat((expenditure ?? []).Select(point => point.GraphPointX))
+            .OfType<string>()
+            .Distinct()
+            .Order(StringComparer.Ordinal)
+            .Select(month => new MonthTotals
+            {
+                Month = month,
+                Income = display(earned.GetValueOrDefault(month)),
+                Expenditure = display(spent.GetValueOrDefault(month)),
+                PlayerSalaries = display(paid.GetValueOrDefault(month))
+            })
+            .ToList();
+    }
+
+    /// <summary>The season forecasts joined by season: this one and the two after, each as far as the game forecasts it.</summary>
+    internal static List<SeasonForecast> Forecasts(
+        BridgeProjectionsDto? turnover, BridgeProjectionsDto? expenditure, BridgeProjectionsDto? wages,
+        BridgeProjectionsDto? profitLoss, Func<long?, long?> display)
+    {
+        static BridgeProjectionDto?[] Seasons(BridgeProjectionsDto? forecast) =>
+            [forecast?.ProjectionEndOfSeasonOne, forecast?.ProjectionEndOfSeasonTwo, forecast?.ProjectionEndOfSeasonThree];
+
+        var (sales, costs, pay, result) = (Seasons(turnover), Seasons(expenditure), Seasons(wages), Seasons(profitLoss));
+        return Enumerable.Range(0, 3)
+            .Select(index => new
+            {
+                Season = new[] { result[index], sales[index], costs[index], pay[index] }
+                    .Select(forecast => forecast?.ThisSeason)
+                    .FirstOrDefault(season => !string.IsNullOrWhiteSpace(season)),
+                index
+            })
+            .Where(season => season.Season is not null)
+            .Select(season => new SeasonForecast
+            {
+                Season = season.Season!,
+                Turnover = display(sales[season.index]?.PropertyValue),
+                Expenditure = display(costs[season.index]?.PropertyValue),
+                WageCosts = display(pay[season.index]?.PropertyValue),
+                ProfitLoss = display(result[season.index]?.PropertyValue)
+            })
+            .ToList();
     }
 
     // The statuses no player has are left out, and so is the "Overall" row, which only sums the others.

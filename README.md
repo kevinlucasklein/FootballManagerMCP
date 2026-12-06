@@ -79,7 +79,7 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | Jobs | `get_jobs` | Your manager (reputation, coaching and mental attributes, personality, languages, career) and every job the game lists as available, each rated against your reputation: Comfortable, Realistic, Stretch or LongShot; and the jobs you've applied for |
 | | `apply_for_job` | Applies for an open job, or declares interest in it, through the team's menu; previews the game's confirmation unless told to apply |
 | Staff | `get_staff` | Your backroom: each department against the board's limit, its vacancies and the board's view, and every member of staff's job, contract and attributes |
-| Finances | `get_finances` | Your club's finances in your display currency: status, balance, transfer and payroll budgets, wages by squad status, the board's forecast, monthly balance, income and spending by line, debts |
+| Finances | `get_finances` | Your club's finances in your display currency: status, balance, transfer and payroll budgets, wages by squad status, the board's forecasts (balance, and each season's turnover, spending, wages and profit), income and spending by line this season and last, this month and last month by line, about 15 months of income, spending and net, ticket prices, sponsorships, debts |
 | Inbox | `get_inbox` | Your messages, newest first, with forwarded press articles on request |
 
 Names and labels come in the game's display language. Settings and roles also come as the game's English keys
@@ -90,8 +90,9 @@ The repo also has **skills** for Claude (see [step 8](#8-optional-install-the-sk
 - `skills/fm-tactical-analysis` walks the model through a full tactical review and a match plan with these tools.
 - `skills/fm-moneyball` reviews what the club spends on players and staff against what it gets back (wages, minutes,
   ratings, contracts, staff attributes for their jobs) and finds cheaper or better replacements among free agents, the
-  league's players and the club's scouting. It only recommends: releases, contracts and hiring stay with you in the
-  game.
+  league's players and the club's scouting. Asked how to make the club profitable, it works out the monthly gap from the
+  month-by-month figures, checks the board's forecast against them, and ranks the savings and income that close it. It
+  only recommends: releases, contracts and hiring stay with you in the game.
 
 ## Safety
 

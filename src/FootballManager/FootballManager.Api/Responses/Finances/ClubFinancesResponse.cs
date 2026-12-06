@@ -25,5 +25,21 @@ public class ClubFinancesResponse
     public List<FinanceLineResponse> ExpenditureThisSeason { get; set; } = [];
     public List<FinanceLineResponse> IncomeLastSeason { get; set; } = [];
     public List<FinanceLineResponse> ExpenditureLastSeason { get; set; } = [];
+
+    /// <summary>This month so far, up to today.</summary>
+    public required MonthFinancesResponse ThisMonth { get; set; }
+
+    public required MonthFinancesResponse LastMonth { get; set; }
+
+    /// <summary>Month by month, oldest first.</summary>
+    public List<MonthTotalsResponse> MonthlyHistory { get; set; } = [];
+
+    /// <summary>The board's forecast of this season's accounts and the next two's.</summary>
+    public List<SeasonForecastResponse> Forecasts { get; set; } = [];
+
+    public long? MatchTicketPrice { get; set; }
+    public long? SeasonTicketPrice { get; set; }
+    public List<SponsorshipResponse> Sponsorships { get; set; } = [];
+
     public required DebtsResponse Debts { get; set; }
 }

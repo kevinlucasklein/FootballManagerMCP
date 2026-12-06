@@ -16,7 +16,8 @@ public class FinancesController(IFinancesService financesService) : ControllerBa
 {
     /// <summary>
     /// The user's club's finances, read live from the running game: status, balance, transfer and wage budgets, the
-    /// board's projections, the monthly balance, income and expenditure by line, and debts.
+    /// board's projections, the monthly balance, income and expenditure by line, and debts; this month and last month
+    /// by line, the monthly history, the season forecasts, ticket prices and sponsorships.
     /// </summary>
     [HttpGet]
     public async Task<Results<Ok<ClubFinancesResponse>, BadRequest, NotFound, ProblemHttpResult>> GetAsync(
