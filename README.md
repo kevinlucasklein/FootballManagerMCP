@@ -85,6 +85,8 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 | | `get_staff_candidates` | The people the staff search found, best for the job first on its key attributes, beside your own staff in it |
 | Finances | `get_finances` | Your club's finances in your display currency: status, balance, transfer and payroll budgets, wages by squad status, the board's forecasts (balance, and each season's turnover, spending, wages and profit), income and spending by line this season and last, this month and last month by line, about 15 months of income, spending and net, ticket prices, sponsorships, debts |
 | Inbox | `get_inbox` | Your messages, newest first, with forwarded press articles on request |
+| Notebook | `list_notes`, `read_notes`, `search_notes` | Your season notebook: an Obsidian vault on your computer (`Documents\FM Notebook`) where what's learned about your club, matches, opponents and players is kept between chats |
+| | `write_note` | Adds to or rewrites a note in the notebook (never touches the game) |
 
 Names and labels come in the game's display language. Settings and roles also come as the game's English keys
 (`CentreForward`, `MuchHigherTempo`), which is what `set_tactic` takes.
@@ -98,6 +100,9 @@ The repo also has **skills** for Claude (see [step 8](#8-optional-install-the-sk
   Asked how to make the club profitable, it works out the monthly gap from the
   month-by-month figures, checks the board's forecast against them, and ranks the savings and income that close it. It
   only recommends: releases, contracts and hiring stay with you in the game.
+- `skills/fm-season-notebook` keeps the season notebook: match reviews, the season's lessons, what worked against each
+  opponent, players to follow. The other skills read it before advising and add their lessons to it, so each chat
+  builds on the last. Open `Documents\FM Notebook` in Obsidian (Open folder as vault) to read and edit it.
 - `skills/fm-match-day` is the touchline: pause a match (or wait for half-time), ask what to change, and it reads the
   match like a manager on the sideline (score and clock, both shapes, where the game is won and lost, player duels,
   tiring legs, cards, body language, the bench, the weather) and gives a short ranked list of changes with the evidence
@@ -265,6 +270,13 @@ claude mcp add --scope user football-manager -- dotnet run --project C:\Code\MCP
 }
 ```
 
+**The season notebook** goes to `Documents\FM Notebook` (created on the first note). To use another folder, such as
+an Obsidian vault you already have, set `Notebook__Path` in the server's environment, e.g. in Claude Code:
+
+```powershell
+claude mcp add --scope user football-manager -e "Notebook__Path=D:\Obsidian\FM" -- dotnet run --project C:\Code\MCPFM\src\McpServer
+```
+
 **Codex:** add this to `%USERPROFILE%\.codex\config.toml`:
 
 ```toml
@@ -289,6 +301,7 @@ For Claude Code, copy the skills into your personal skills folder:
 Copy-Item -Recurse C:\Code\MCPFM\skills\fm-tactical-analysis $HOME\.claude\skills\
 Copy-Item -Recurse C:\Code\MCPFM\skills\fm-moneyball $HOME\.claude\skills\
 Copy-Item -Recurse C:\Code\MCPFM\skills\fm-match-day $HOME\.claude\skills\
+Copy-Item -Recurse C:\Code\MCPFM\skills\fm-season-notebook $HOME\.claude\skills\
 ```
 
 **Check:** in a new Claude Code session, asking "review my tactics" makes Claude use the `fm-tactical-analysis` skill,

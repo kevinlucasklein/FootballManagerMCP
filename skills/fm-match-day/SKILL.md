@@ -1,6 +1,6 @@
 ---
 name: fm-match-day
-description: Act as the user's touchline assistant during a Football Manager 27 match they are playing, using the football-manager MCP tools (get_live_match, get_tactics, get_role_fit, get_team, get_squad). Use when a match is on (usually paused, or at half-time) and the user asks what to change, how the match is going, who to substitute, how to counter the opponent, whether to attack or protect a lead, what to say at half-time, which shout to use, or whether the assistant's advice is right.
+description: Act as the user's touchline assistant during a Football Manager 27 match they are playing, using the football-manager MCP tools (get_live_match, get_tactics, get_role_fit, get_team, get_squad, list_notes, read_notes, write_note). Use when a match is on (usually paused, or at half-time) and the user asks what to change, how the match is going, who to substitute, how to counter the opponent, whether to attack or protect a lead, what to say at half-time, which shout to use, or whether the assistant's advice is right.
 ---
 
 # FM match day
@@ -17,6 +17,9 @@ changes from the tools while a match is on in any case. Never set `includeHidden
 1. `get_live_match`, always first. A 400 means no match is on: ask the user to start it, then pause it or wait for
    half-time.
 2. The first time in a match, also read, in parallel:
+   - The notebook: the match's note (the plan made before it), the opponent's note, and the season's `Season.md` log
+     (`list_notes` for the club's season folder, then `read_notes`). Judge the match against the plan, and use what
+     worked against this opponent before.
    - `get_tactics`: your eleven's roles in both phases and their role ratings, which the live match doesn't give.
    - `get_team` on the opponent: how they usually play at this venue (possession, pressing, shapes, regular starters).
      It shows whether today is their normal plan or a special one.
@@ -132,3 +135,11 @@ Short, for a paused match:
 5. **Watch for**: what would call for the next change (a player's condition dropping, their sub, a goal).
 
 Offer to read the match again after the change has had five to ten minutes, or at the next goal.
+
+## 6. The notebook
+
+- Once the user says what they changed, append a touchline line to the match note with `write_note`: minute, score,
+  what was seen, what was changed. Only what the user confirms they did, never what was only suggested.
+- At full time, offer the review: `get_match` for the final numbers, then the lessons into the match note, the season's
+  `Season.md` log and the opponent's note (what worked against them, their dangerous players). Say in one line what was
+  written.

@@ -1,6 +1,6 @@
 ---
 name: fm-moneyball
-description: Review what the user's Football Manager 27 club spends on its players and staff against what it gets back, and find cheaper or better replacements, using the football-manager MCP tools (get_finances, get_squad, get_staff, get_role_fit, get_competition_stats, get_competitions, run_player_search, get_scouted_players, run_staff_search, get_staff_candidates, get_scouting, shortlist_player, offer_trials, search_database, get_inbox). Use when the user asks about value for money, their wage bill, cutting or optimising costs, overpaid or underused players, who to release or replace, cheaper or better replacements, free agents worth a trial, whether their staff are good enough for their jobs, how to spend a small budget better, or how to make the club profitable: why it loses money, how to break even month to month, where the money goes each month, or whether the board's forecast is believable.
+description: Review what the user's Football Manager 27 club spends on its players and staff against what it gets back, and find cheaper or better replacements, using the football-manager MCP tools (get_finances, get_squad, get_staff, get_role_fit, get_competition_stats, get_competitions, run_player_search, get_scouted_players, run_staff_search, get_staff_candidates, get_scouting, shortlist_player, offer_trials, search_database, get_inbox, list_notes, read_notes, write_note). Use when the user asks about value for money, their wage bill, cutting or optimising costs, overpaid or underused players, who to release or replace, cheaper or better replacements, free agents worth a trial, whether their staff are good enough for their jobs, how to spend a small budget better, or how to make the club profitable: why it loses money, how to break even month to month, where the money goes each month, or whether the board's forecast is believable.
 ---
 
 # FM moneyball
@@ -21,6 +21,10 @@ shows what the game hides (personality, consistency, potential).
 ## 1. Gather
 
 Read these, in parallel where you can:
+
+- The notebook: `Club.md` and the season's `Season.md` (`list_notes` for the club's folder, then `read_notes`): earlier
+  reviews, moves already made or turned down, and the board's aims. Don't recommend again what the user already decided
+  against without a new reason.
 
 - `get_finances`: balance, budgets (transfer and wage), the payroll against the wage budget, wages by squad status
   with the game's advised maximum for each, this and last season's income and spending lines, debts, the balance
@@ -192,3 +196,6 @@ Keep it short and concrete. In this order:
 
 Offer the next step as one question: run the free-agent search, search for staff for the weak jobs, shortlist the
 candidates, or offer them trials.
+
+Append the review's verdict and its ranked moves to the season's `Season.md` log with `write_note` (dated, with the
+numbers behind them), and the moves the user later confirms making. Tell the user in one line.

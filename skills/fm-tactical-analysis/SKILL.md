@@ -1,6 +1,6 @@
 ---
 name: fm-tactical-analysis
-description: Analyse the user's Football Manager 27 tactics against their squad, their results and their opponents, and build or change a tactic in the game, using the football-manager MCP tools (get_tactics, get_role_fit, get_squad, get_youth_squad, get_matches, get_match, get_team, get_tactic_options, set_tactic). Use when the user asks to review, assess, improve or create a tactic, whether a tactic suits their players, which of their tactic slots to use, who should play where or in which role, which youth players are ready to step up, the best tactic for every player at the club (youth teams included), why a tactic isn't working, how to approach a match or an opponent, or to set a tactic up for a match.
+description: Analyse the user's Football Manager 27 tactics against their squad, their results and their opponents, and build or change a tactic in the game, using the football-manager MCP tools (get_tactics, get_role_fit, get_squad, get_youth_squad, get_matches, get_match, get_team, get_tactic_options, set_tactic, list_notes, read_notes, search_notes, write_note). Use when the user asks to review, assess, improve or create a tactic, whether a tactic suits their players, which of their tactic slots to use, who should play where or in which role, which youth players are ready to step up, the best tactic for every player at the club (youth teams included), why a tactic isn't working, how to approach a match or an opponent, or to set a tactic up for a match.
 ---
 
 # FM tactical analysis
@@ -11,6 +11,10 @@ wants, write a tactic into the game with `set_tactic`. Every tool reads the live
 
 ## 1. Gather
 
+0. **The notebook.** `list_notes` for the club's folder, then `read_notes` on `Club.md`, the season's `Season.md` and,
+   for a match, the opponent's note and their last match notes. It holds what earlier chats learned: which shapes and
+   plans worked, against which opponents, and what the user decided. Build on it, and say when the data now contradicts
+   it. An empty notebook is fine: carry on.
 1. Call `get_tactics`, always first. It covers the three slots with the game's effectiveness assessment, and the
    active tactic in full: formations, mentality, style, team instructions, and each lineup slot's player, position,
    role and role rating in both phases.
@@ -145,7 +149,8 @@ Keep it tight. Use this structure:
    (e.g. a player's mood or a planned signing).
 
 Offer to dig into a specific slot, position or player next, or to set the changes up in the game. Don't run more
-tools unprompted once the report is delivered.
+tools unprompted once the report is delivered, except the notebook: append the review's lessons to the season's
+`Season.md` log with `write_note` (dated, with their evidence), and tell the user in one line.
 
 ## 5. Set a tactic up in the game
 
@@ -181,6 +186,9 @@ When the user asks for a tactic to be built or changed in the game:
    stops the rest. Fix the cause and send only what's left.
 7. **Check** with `get_tactics` (the game's effectiveness rating of the new slot is a useful verdict), and ask the user
    to confirm on screen.
+8. **Note the plan** for a match in its match note, `<Club>/<Season>/Matches/<yyyy-MM-dd> <Home> v <Away>.md` (frontmatter
+   and layout as the `write_note` tool describes): the shape, the eleven and roles, the key instructions and why, against
+   what in the opponent. The touchline and the review build on it.
 
 Lineup rules: to change who plays, list all eleven, each with a position in both phases; otherwise list only the
 players to change. Player instructions replace a phase's whole list, except groups the role or position locks (a
