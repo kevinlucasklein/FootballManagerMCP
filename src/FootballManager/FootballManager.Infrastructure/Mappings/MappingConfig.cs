@@ -109,7 +109,9 @@ public class MappingConfig
             .Map(dest => dest.AskingPrice, src => src.Value != null && src.Value.AskingPrice > 0 ? src.Value.AskingPrice : null)
             .Map(dest => dest.TransferStatus, src => src.TransferStatus == null || src.TransferStatus.TransferStatusDescription == null
                 ? null
-                : Text(src.TransferStatus.TransferStatusDescription.Text));
+                : Text(src.TransferStatus.TransferStatusDescription.Text))
+            .Map(dest => dest.SquadStatus, src => src.SquadStatus == null ? null : Text(src.SquadStatus.DisplayValue))
+            .Map(dest => dest.PlayingTimeHappiness, src => src.PlayingTimeHappiness == null ? null : PlainText(src.PlayingTimeHappiness.Description));
     }
 
     // A player's training as his individual training screen shows it: the position and role he trains in (those he plays
@@ -648,6 +650,12 @@ public class MappingConfig
     private static string? Text(string? value)
     {
         return string.IsNullOrWhiteSpace(value) ? null : value;
+    }
+
+    // Text the game marks up for its screens ("Paul is <b>very happy</b>"), without the tags.
+    private static string? PlainText(string? value)
+    {
+        return Text(value is null ? null : System.Text.RegularExpressions.Regex.Replace(value, "<[^>]+>", string.Empty));
     }
 
     private static SearchInterestType? InterestType(BridgeInterestOptionDto? interest)

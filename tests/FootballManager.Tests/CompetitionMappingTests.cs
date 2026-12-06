@@ -4,6 +4,7 @@ using FootballManager.Domain.Tactics;
 using FootballManager.Infrastructure.Clients;
 using FootballManager.Infrastructure.Dtos;
 using FootballManager.Infrastructure.Dtos.Competitions;
+using FootballManager.Infrastructure.Dtos.Players;
 using FootballManager.Infrastructure.Dtos.Scouting;
 using FootballManager.Infrastructure.Mappings;
 using Mapster;
@@ -93,6 +94,23 @@ public class CompetitionMappingTests
         Assert.Equal("180 € - 290 € p/m", contract.Wage);
         Assert.Equal(5000, contract.AskingPrice);
         Assert.Null(contract.TransferStatus);
+    }
+
+    [Fact]
+    public void A_squad_players_contract_keeps_his_squad_status_and_playing_time_happiness_as_plain_text()
+    {
+        var contract = new BridgePlayerContractDto
+        {
+            Id = 2002093676,
+            Status = new BridgeSortedValueDto { DisplayValue = "Part Time Contract", SortValue = 6 },
+            Wage = new BridgeOptionDto { DisplayValue = "$3.5K p/a", PropertyValue = 50 },
+            SquadStatus = new BridgeSortedValueDto { DisplayValue = "Regular Starter", SortValue = 22 },
+            PlayingTimeHappiness = new BridgePlayingTimeHappinessDto { Description = "Paul is <b>very happy</b> with his playing time." }
+        }.Adapt<PlayerContract>(_config);
+
+        Assert.Equal("Regular Starter", contract.SquadStatus);
+        Assert.Equal("Paul is very happy with his playing time.", contract.PlayingTimeHappiness);
+        Assert.Equal("$3.5K p/a", contract.Wage);
     }
 
     [Fact]

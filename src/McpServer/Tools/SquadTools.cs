@@ -33,13 +33,20 @@ public static class SquadTools
                      "minutes, goals, assists, xG, non-penalty xG, xG overperformance (goals minus xG; below zero means " +
                      "finishing below the chances' worth), xG per shot (chance quality), xA, shots per 90, shots on " +
                      "target, key passes, chances created and pass completion.")]
-        bool includeStats = false)
+        bool includeStats = false,
+        [Description("Include each player's contract: the kind (non-contract, amateur, part-time, full-time), its " +
+                     "term and end date, his wage as the game writes it (with its period, e.g. \"$3.5K p/a\"; none " +
+                     "for players not paid), the squad status it agrees (Star Player, Regular Starter, Squad Player, " +
+                     "Fringe Player, Breakthrough Prospect...), how happy he is with his playing time, his value and " +
+                     "transfer status. For judging value for money, set beside get_finances' advised wages by status.")]
+        bool includeContracts = false)
     {
         var http = httpFactory.CreateClient("FootballManagerApi");
 
         var query = $"includeAttributes={includeAttributes.ToString().ToLowerInvariant()}" +
                     $"&includeHidden={includeHidden.ToString().ToLowerInvariant()}" +
-                    $"&includeStats={includeStats.ToString().ToLowerInvariant()}";
+                    $"&includeStats={includeStats.ToString().ToLowerInvariant()}" +
+                    $"&includeContracts={includeContracts.ToString().ToLowerInvariant()}";
 
         var response = await http.GetAsync($"/api/v1/squad?{query}");
         return await response.ReadContentOrError();

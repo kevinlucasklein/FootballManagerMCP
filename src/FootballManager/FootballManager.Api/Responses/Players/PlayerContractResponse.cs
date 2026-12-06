@@ -21,4 +21,10 @@ public class PlayerContractResponse
     public long? AskingPrice { get; set; }
 
     public string? TransferStatus { get; set; }
+
+    /// <summary>The squad status his contract agrees; the user's players only.</summary>
+    public string? SquadStatus { get; set; }
+
+    /// <summary>How happy he is with his playing time; the user's players only.</summary>
+    public string? PlayingTimeHappiness { get; set; }
 }

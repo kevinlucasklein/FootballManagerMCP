@@ -70,6 +70,16 @@ internal static class CompetitionConstants
         ContractEndDate, ContractHasEndDate, ContractType, ContractStatus, Wage, TransferValue, TransferStatus
     ];
 
+    // On a player of the user's squad only: the squad status his contract agrees (the game calls it his agreed playing
+    // time: "Regular Starter", "Fringe Player"...) and how happy he is with the playing time he gets.
+    public const string SquadStatus = "FullContract.AgreedPlayingTime";
+    public const string PlayingTimeHappiness = "HappinessPlayingTime";
+
+    public static readonly string[] SquadContractProperties =
+    [
+        GameConstants.UniqueId, .. ContractProperties, SquadStatus, PlayingTimeHappiness
+    ];
+
     public static string Row(int index)
     {
         return TeamConstants.Item(Rows, index) + ".Player";

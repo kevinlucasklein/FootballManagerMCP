@@ -26,6 +26,9 @@ public class PlayerResponse
     /// <summary>This season, all competitive matches for the club together.</summary>
     public PlayerSeasonStatsResponse? SeasonStats { get; set; }
 
+    /// <summary>Only with includeContracts.</summary>
+    public PlayerContractResponse? Contract { get; set; }
+
     public int? CurrentAbility { get; set; }
     public int? PotentialAbility { get; set; }
 }

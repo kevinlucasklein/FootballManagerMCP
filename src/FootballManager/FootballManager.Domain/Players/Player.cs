@@ -38,6 +38,9 @@ public class Player
     /// <summary>Only filled when asked for.</summary>
     public PlayerSeasonStats? SeasonStats { get; set; }
 
+    /// <summary>His contract: wage, end date, squad status, value; when asked for.</summary>
+    public PlayerContract? Contract { get; set; }
+
     /// <summary>Hidden. Only requested when the user agreed to see hidden data; null when the game masks it.</summary>
     public int? CurrentAbility { get; set; }
 

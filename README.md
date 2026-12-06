@@ -54,7 +54,7 @@ Everything runs on your PC. Nothing is sent anywhere, except what your AI client
 
 | Area | Tool | What it does |
 |---|---|---|
-| Squad | `get_squad` | Your first team: positions, condition, morale, season numbers; attributes on request |
+| Squad | `get_squad` | Your first team: positions, condition, morale, season numbers; attributes and contracts (wage, end date, squad status, playing-time happiness) on request |
 | Tactics | `get_tactics` | Your three tactic slots with the game's effectiveness ratings, and the active one in full |
 | | `get_role_fit` | Every role at a position, and how each of your players rates in it |
 | | `get_tactic_options` | Every style, mentality, formation and instruction a tactic can take |

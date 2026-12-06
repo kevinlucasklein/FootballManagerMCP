@@ -26,4 +26,12 @@ public class PlayerContract
 
     /// <summary>E.g. "Not set", "Listed for transfer".</summary>
     public string? TransferStatus { get; set; }
+
+    /// <summary>
+    /// The squad status his contract agrees, e.g. "Regular Starter" or "Fringe Player"; for the user's players only.
+    /// </summary>
+    public string? SquadStatus { get; set; }
+
+    /// <summary>How happy he is with his playing time, as the game words it; for the user's players only.</summary>
+    public string? PlayingTimeHappiness { get; set; }
 }
