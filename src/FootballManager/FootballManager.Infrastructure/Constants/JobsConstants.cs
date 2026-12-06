@@ -13,12 +13,13 @@ internal static class JobsConstants
     public const string AppliedCount = "ManagerAppliedJobsCount";
     public const string History = "JobHistory";
 
-    // On the manager.
+    // On the manager. His club is read as his contract's: Human.Club follows the "Club" context, which reading another
+    // club passes, and would then read that club.
     public const string IsUnemployed = "IsUnemployed";
     public const string Job = "JobString";
-    public const string Club = "Club.Name";
-    public const string ClubDivision = "Club.Division.Name";
-    public const string ClubReputation = "Club.Reputation";
+    public const string Club = "ContractClub.Name";
+    public const string ClubDivision = "ContractClub.Division.Name";
+    public const string ClubReputation = "ContractClub.Reputation";
 
     // A person's reputation on the 0 to 10,000 scale clubs use. "Reputation" itself is the profile's star band.
     public const string Reputation = "NonPlayerDisplayableReputation";

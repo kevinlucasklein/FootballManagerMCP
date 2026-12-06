@@ -1,6 +1,7 @@
 using System.Globalization;
 using FootballManager.Domain.Competitions;
 using FootballManager.Domain.Database;
+using FootballManager.Domain.Finances;
 using FootballManager.Domain.Jobs;
 using FootballManager.Domain.Matches;
 using FootballManager.Domain.Messages;
@@ -14,6 +15,7 @@ using FootballManager.Infrastructure.Constants;
 using FootballManager.Infrastructure.Dtos;
 using FootballManager.Infrastructure.Dtos.Competitions;
 using FootballManager.Infrastructure.Dtos.Database;
+using FootballManager.Infrastructure.Dtos.Finances;
 using FootballManager.Infrastructure.Dtos.Jobs;
 using FootballManager.Infrastructure.Dtos.Matches;
 using FootballManager.Infrastructure.Dtos.Messages;
@@ -73,6 +75,7 @@ public class MappingConfig
         RegisterTraining(config);
         RegisterCompetitions(config);
         RegisterJobs(config);
+        RegisterFinances(config);
     }
 
     // A competition's stats screen, and the contract of a player in it as the game shows the user.
@@ -196,6 +199,33 @@ public class MappingConfig
             .Map(dest => dest.ClubNation, src => IsPerson(src) ? Text(src.ClubNation) : null)
             .Map(dest => dest.League, src => RecordLeague(src))
             .Map(dest => dest.Continent, src => RecordContinent(src));
+    }
+
+    // Amounts the game writes ("$0") are kept as written; the client converts the raw ones.
+    private static void RegisterFinances(TypeAdapterConfig config)
+    {
+        config.NewConfig<BridgeWagesDto, Payroll>()
+            .Map(dest => dest.Budget, src => Text(src.CurrentWageBudgetValue))
+            .Map(dest => dest.Total, src => Text(src.CurrentWageTotalValue))
+            .Map(dest => dest.Committed, src => Text(src.CommittedWageTotalValue))
+            .Map(dest => dest.Remaining, src => Text(src.RemainingBudgetValue))
+            .Map(dest => dest.NextSeasonBudget, src => Text(src.NextSeasonWageBudgetValue))
+            .Map(dest => dest.BudgetUsedPercent, src => src.WageBudgetPercentage == null ? (decimal?)null : decimal.Round(src.WageBudgetPercentage.Value, 1))
+            .Map(dest => dest.IsOverBudget, src => src.IsTotalBudgetOverWages == true)
+            .Ignore(dest => dest.ByStatus);
+
+        config.NewConfig<BridgeSquadStatusWagesDto, SquadStatusWages>()
+            .Map(dest => dest.Status, src => src.Name ?? string.Empty)
+            .Map(dest => dest.Players, src => src.Quantity ?? 0)
+            .Map(dest => dest.Average, src => Text(src.AverageBasicWage))
+            .Map(dest => dest.Highest, src => Text(src.HighestBasicWage))
+            .Map(dest => dest.AdvisedMaximum, src => Text(src.AdvisedMaxBasicWage))
+            .Map(dest => dest.IsOverAdvised, src => src.IsOverWages == true);
+
+        config.NewConfig<BridgeDebtDto, Debts>()
+            .Map(dest => dest.Remaining, src => Text(src.RemainingDebt))
+            .Map(dest => dest.PayablePerMonth, src => Text(src.PayablePerMonth))
+            .Map(dest => dest.Interest, src => Text(src.Interest));
     }
 
     // A job's fit is the service's to rate; the game only gives the standings it's rated from.

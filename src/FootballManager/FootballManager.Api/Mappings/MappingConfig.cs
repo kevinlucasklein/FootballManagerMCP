@@ -3,6 +3,7 @@ using FootballManager.Api.Responses.Competitions;
 using FootballManager.Api.Requests.Tactics.Editing;
 using FootballManager.Api.Requests.Training;
 using FootballManager.Api.Responses.Database;
+using FootballManager.Api.Responses.Finances;
 using FootballManager.Api.Responses.Jobs;
 using FootballManager.Api.Responses.Matches;
 using FootballManager.Api.Responses.Messages;
@@ -14,6 +15,7 @@ using FootballManager.Api.Responses.Tactics.Effectiveness;
 using FootballManager.Api.Responses.Training;
 using FootballManager.Domain.Competitions;
 using FootballManager.Domain.Database;
+using FootballManager.Domain.Finances;
 using FootballManager.Domain.Jobs;
 using FootballManager.Domain.Matches;
 using FootballManager.Domain.Messages;
@@ -61,6 +63,7 @@ public class MappingConfig
         RegisterTraining(config);
         RegisterCompetitions(config);
         RegisterJobs(config);
+        RegisterFinances(config);
 
         config.NewConfig<DatabaseSearch, DatabaseSearchResponse>()
             .Map(dest => dest.Count, src => src.Results.Count);
@@ -105,6 +108,13 @@ public class MappingConfig
             .Map(dest => dest.Stats, src => src.Stats.ToDictionary(
                 stat => stat.Stat.ToString(),
                 stat => stat.Adapt<CompetitionStatValueResponse>()));
+    }
+
+    // A squad status's warning flag is left out when false.
+    private static void RegisterFinances(TypeAdapterConfig config)
+    {
+        config.NewConfig<SquadStatusWages, SquadStatusWagesResponse>()
+            .Map(dest => dest.IsOverAdvised, src => src.IsOverAdvised ? true : (bool?)null);
     }
 
     // The fit goes out by name; a career entry's zero trophies and awards are left out.
